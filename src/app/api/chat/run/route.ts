@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
+import { MAX_OCR_CHARS, MAX_OCR_PAGES } from "@/application/bookletUpload";
 import { runDeterministicChatTurn } from "@/application/chatOrchestrator";
+import { isCounterCommand } from "@/application/triggerCatalog";
 import {
   bookletToPatientIntake,
   getBookletPreset,
@@ -7,7 +9,8 @@ import {
 import { ALL_CANTON_CODES } from "@/domain/t01Repository";
 import type { CantonCode, PatientIntake } from "@/domain/types";
 import { parseLocale } from "@/i18n";
-import { synthesizeGeminiSummary } from "@/infrastructure/geminiClient";
+import { ApiRequestError, apiJson, readJsonObject } from "@/infrastructure/apiRequest";
+import { answerVaccinationQuestion, InferenceError } from "@/infrastructure/foundryClient";
 import { probeCovenantVerifier } from "@/infrastructure/upstreamClients";
 
 function isRecord(val: unknown): val is Record<string, unknown> {
@@ -75,35 +78,29 @@ function sanitizePatientIntake(raw: unknown): PatientIntake {
   };
 }
 
-export async function POST(request: Request): Promise<NextResponse> {
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON request body" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  if (!isRecord(rawBody) || typeof rawBody.prompt !== "string") {
-    return NextResponse.json(
-      { error: "Field 'prompt' (string) is required" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  const prompt = rawBody.prompt.trim().slice(0, 800);
-  if (!prompt) {
-    return NextResponse.json(
-      { error: "Prompt must not be empty" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
+async function handleTurn(request: Request): Promise<NextResponse> {
+  const rawBody = await readJsonObject(request, 640 * 1024);
+  const prompt = typeof rawBody.prompt === "string" ? rawBody.prompt.trim() : "";
+  if (!prompt || prompt.length > 4000) {
+    throw new ApiRequestError(400, "Enter a question of 1 to 4,000 characters.");
   }
 
   const locale = parseLocale(
     typeof rawBody.locale === "string" ? rawBody.locale : "en",
   );
+  const pages: unknown = rawBody.reviewedOcr === undefined ? [] : rawBody.reviewedOcr;
+  if (
+    !Array.isArray(pages) || pages.length > MAX_OCR_PAGES ||
+    !pages.every((page): page is string => typeof page === "string" && page.length <= MAX_OCR_CHARS)
+  ) {
+    throw new ApiRequestError(400, "Reviewed text exceeds the page limits or has an invalid format.");
+  }
+  // A real scan takes precedence over a sample or calculator short-cut in the question.
+  const wipe = prompt.toLowerCase() === "/wipe";
+  if (!wipe && (pages.length > 0 || !isCounterCommand(prompt))) {
+    const text = await answerVaccinationQuestion(prompt, pages, locale, request.signal);
+    return apiJson({ kind: "answer", text, widgets: [], traces: [], wipedSession: false });
+  }
   const steeredFrom =
     typeof rawBody.steeredFrom === "string"
       ? rawBody.steeredFrom.slice(0, 200)
@@ -117,22 +114,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     steeredFrom,
   });
 
-  const [verifierStatus, geminiNarrative] = await Promise.all([
-    probeCovenantVerifier({
-      canton: deterministic.updatedIntake.canton,
-      widgetCount: deterministic.widgets.length,
-    }),
-    deterministic.wipedSession
-      ? Promise.resolve(null)
-      : synthesizeGeminiSummary({
-          userPrompt: prompt,
-          deterministicFactsJson: JSON.stringify({
-            headline: deterministic.text,
-            canton: deterministic.updatedIntake.canton,
-          }),
-          locale,
-        }),
-  ]);
+  if (deterministic.wipedSession) return apiJson({ kind: "command", ...deterministic });
+  const verifierStatus = await probeCovenantVerifier({
+    canton: deterministic.updatedIntake.canton,
+    widgetCount: deterministic.widgets.length,
+  });
 
   const enrichedTraces = deterministic.traces.map((step) =>
     step.toolName === "verifier_ai.audit"
@@ -147,16 +133,15 @@ export async function POST(request: Request): Promise<NextResponse> {
       : step,
   );
 
-  return NextResponse.json(
-    {
-      text: geminiNarrative
-        ? `${deterministic.text} — ${geminiNarrative}`
-        : deterministic.text,
-      traces: enrichedTraces,
-      widgets: deterministic.widgets,
-      updatedIntake: deterministic.updatedIntake,
-      wipedSession: deterministic.wipedSession,
-    },
-    { status: 200, headers: { "Cache-Control": "no-store" } },
-  );
+  return apiJson({ kind: "command", ...deterministic, traces: enrichedTraces });
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  try {
+    return await handleTurn(request);
+  } catch (error) {
+    if (error instanceof ApiRequestError) return apiJson({ error: error.message }, error.status);
+    const status = error instanceof InferenceError ? error.status : 502;
+    return apiJson({ error: "Your question could not be answered. Please try again." }, status);
+  }
 }

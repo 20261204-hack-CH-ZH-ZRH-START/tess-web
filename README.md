@@ -27,8 +27,8 @@ cp .env.example .env
 | `TESS_AI_CORE_URL` | Runtime | Internal `tess-ai-core` service endpoint |
 | `TESS_AI_COVENANT_URL` | Runtime | Internal `tess-ai-covenant` verifier endpoint |
 | `TESS_DIARIZATION_URL` | Runtime | Internal `tess-ai-model-diarization` endpoint |
-| `GOOGLE_API_KEY` | Runtime secret | Optional Gemini API key for live multimodal OCR & chat |
-| `GEMINI_MODEL` | Runtime | Gemini model identifier (`gemini-2.5-flash`) |
+| `OPENAI_API_BASE_URL`, `AZURE_OPENAI_DEPLOYMENT` | Server runtime | Azure Foundry endpoint and private deployment used for booklet OCR and questions |
+| `AZURE_OPENAI_API_KEY` | Runtime secret | Foundry credential supplied to the web container |
 | `DIARIZATION_MODEL_ID` | Runtime | Speaker diarization model (`nvidia/Nemotron-3-Diarization`) |
 
 ## Build & Run

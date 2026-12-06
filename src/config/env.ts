@@ -11,14 +11,20 @@ export interface ServerEnvConfig extends PublicEnvConfig {
   readonly tessAiCoreUrl: string;
   readonly tessAiCovenantUrl: string;
   readonly tessDiarizationUrl: string;
-  readonly googleApiKey: string;
-  readonly geminiModel: string;
+  readonly foundryBaseUrl: string;
+  readonly foundryApiKey: string;
+  readonly foundryDeployment: string;
+  readonly foundryMaxConcurrent: number;
+  readonly foundryRequestsPerMinute: number;
   readonly diarizationModelId: string;
-  readonly geminiGenerateEndpoint: string;
 }
 
 const DEFAULT_VIMEO_ID = "1253006983";
-const GEMINI_API_ORIGIN = "https://generativelanguage.googleapis.com";
+
+function positiveInteger(value: string | undefined, fallback: number): number {
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : fallback;
+}
 
 export function getPublicEnv(): PublicEnvConfig {
   const vimeoEmbed =
@@ -43,12 +49,6 @@ export function getPublicEnv(): PublicEnvConfig {
 
 export function getServerEnv(): ServerEnvConfig {
   const pub = getPublicEnv();
-  const geminiModel = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
-  const rawKey = process.env.GOOGLE_API_KEY ?? "";
-  const googleApiKey =
-    rawKey === "replace-with-real-key" || rawKey === "changeme"
-      ? ""
-      : rawKey.trim();
 
   return {
     ...pub,
@@ -60,10 +60,12 @@ export function getServerEnv(): ServerEnvConfig {
     tessAiCoreUrl: process.env.TESS_AI_CORE_URL ?? "",
     tessAiCovenantUrl: process.env.TESS_AI_COVENANT_URL ?? "",
     tessDiarizationUrl: process.env.TESS_DIARIZATION_URL ?? "",
-    googleApiKey,
-    geminiModel,
+    foundryBaseUrl: process.env.OPENAI_API_BASE_URL?.trim() ?? "",
+    foundryApiKey: process.env.AZURE_OPENAI_API_KEY?.trim() ?? "",
+    foundryDeployment: process.env.AZURE_OPENAI_DEPLOYMENT?.trim() ?? "",
+    foundryMaxConcurrent: positiveInteger(process.env.FOUNDRY_MAX_CONCURRENT, 8),
+    foundryRequestsPerMinute: positiveInteger(process.env.FOUNDRY_REQUESTS_PER_MINUTE, 60),
     diarizationModelId:
       process.env.DIARIZATION_MODEL_ID ?? "nvidia/Nemotron-3-Diarization",
-    geminiGenerateEndpoint: `${GEMINI_API_ORIGIN}/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`,
   };
 }

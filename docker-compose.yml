@@ -20,8 +20,11 @@ services:
       TESS_AI_CORE_URL: ${TESS_AI_CORE_URL:-http://tess-ai-core:8090}
       TESS_AI_COVENANT_URL: ${TESS_AI_COVENANT_URL:-http://tess-ai-covenant:8092}
       TESS_DIARIZATION_URL: ${TESS_DIARIZATION_URL:-http://tess-ai-model-diarization:8094}
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-gpt-6.2-astra}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      FOUNDRY_MAX_CONCURRENT: ${FOUNDRY_MAX_CONCURRENT:-8}
+      FOUNDRY_REQUESTS_PER_MINUTE: ${FOUNDRY_REQUESTS_PER_MINUTE:-60}
       DIARIZATION_MODEL_ID: ${DIARIZATION_MODEL_ID:-nvidia/Nemotron-3-Diarization}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/healthz"]

@@ -120,6 +120,17 @@ export const ALL_TRIGGER_ITEMS: readonly TriggerItem[] = [
   ...DOLLAR_ITEMS,
 ];
 
+const COUNTER_TOKENS = new Set(
+  ALL_TRIGGER_ITEMS.map((item) => item.token.toLowerCase()),
+);
+
+export function isCounterCommand(prompt: string): boolean {
+  const normalized = prompt.trim().toLowerCase();
+  const [firstToken] = normalized.split(/\s+/, 1);
+  if (firstToken === "/wipe") return normalized === "/wipe";
+  return COUNTER_TOKENS.has(firstToken);
+}
+
 export function matchActiveTrigger(
   inputValue: string,
 ): { readonly query: string; readonly items: readonly TriggerItem[] } | null {

@@ -56,7 +56,7 @@ export function runDeterministicChatTurn(params: {
   const dict = getDictionary(locale);
   const nowIso = new Date().toISOString();
 
-  if (/\/wipe\b/i.test(prompt)) {
+  if (prompt.trim().toLowerCase() === "/wipe") {
     const cleanPreset = getBookletPreset("B1");
     const wipedIntake: PatientIntake = {
       ...bookletToPatientIntake(cleanPreset),
