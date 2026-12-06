@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { SessionAnswerEvidence } from "@/application/sessionAnswerEvidence";
 import { toIsoString } from "@/domain/dateMath";
 
 export interface PassportEntryDraft {
@@ -8,7 +9,7 @@ export interface PassportEntryDraft {
   readonly title: string;
   readonly dateIso: string;
   readonly note: string;
-  readonly sourceScanId?: string;
+  readonly source?: Extract<SessionAnswerEvidence, { kind: "booklet" }>;
 }
 
 export interface PassportEntry extends PassportEntryDraft {
@@ -19,6 +20,8 @@ export interface PassportExplanation {
   readonly id: string;
   readonly question: string;
   readonly answer: string;
+  readonly evidence: readonly SessionAnswerEvidence[];
+  readonly reviewedPageVersions: readonly string[];
   readonly createdAtIso: string;
 }
 
@@ -29,7 +32,12 @@ export interface PatientPassportState {
   readonly explanations: readonly PassportExplanation[];
   readonly addEntry: (draft: PassportEntryDraft) => void;
   readonly removeEntry: (id: string) => void;
-  readonly recordExplanation: (question: string, answer: string) => void;
+  readonly recordExplanation: (
+    question: string,
+    answer: string,
+    evidence?: readonly SessionAnswerEvidence[],
+    reviewedPageVersions?: readonly string[],
+  ) => void;
   readonly clearPassport: () => void;
 }
 
@@ -96,12 +104,19 @@ export function usePatientPassport(): PatientPassportState {
     setEntries((previous) => previous.filter((entry) => entry.id !== id));
   }, []);
 
-  const recordExplanation = useCallback((question: string, answer: string) => {
+  const recordExplanation = useCallback((
+    question: string,
+    answer: string,
+    evidence: readonly SessionAnswerEvidence[] = [],
+    reviewedPageVersions: readonly string[] = [],
+  ) => {
     if (!question.trim() || !answer.trim()) return;
     const explanation = {
       id: `explanation-${++nextId.current}`,
       question,
       answer,
+      evidence,
+      reviewedPageVersions,
       createdAtIso: new Date().toISOString(),
     };
     setExplanations((previous) => [explanation, ...previous]);

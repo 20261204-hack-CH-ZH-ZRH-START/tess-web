@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { useTessSession } from "@/hooks/useTessSession";
+import { AnswerEvidenceList } from "./AnswerEvidence";
 import styles from "./GenUiChatStyles.module.css";
 import { GenUiWidgetRenderer } from "./GenUiWidgetRenderer";
 
@@ -44,7 +45,7 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
         >
           <div className={styles.msgHeader}>
             <strong>
-              {msg.role === "user" ? "Pharmacist" : "Tess Co-Pilot"}
+              {msg.role === "user" ? dict.chat.you : "Tess Co-Pilot"}
             </strong>
             {msg.steeredFromPrompt && (
               <StatusBadge
@@ -90,6 +91,7 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
           )}
 
           <p className={styles.msgText}>{msg.text}</p>
+          {msg.evidence?.length ? <AnswerEvidenceList evidence={msg.evidence} /> : null}
 
           {msg.traces && msg.traces.length > 0 && (
             <div className={styles.traceBox}>

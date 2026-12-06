@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { AnswerEvidenceList } from "@/components/features/chat/AnswerEvidence";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import {
   BookletScanIcon,
@@ -25,7 +26,7 @@ import { PatientExplainerView } from "./PatientExplainerView";
 import styles from "./PatientPassportStyles.module.css";
 
 type PassportPanel = "cover" | "records";
-type EntryEditor = Pick<PassportEntryDraft, "kind" | "sourceScanId">;
+type EntryEditor = { readonly kind: PassportEntryDraft["kind"]; readonly scanId?: string };
 
 function dateLabel(value: string, locale: Locale) {
   const calendarDay = value.length === 10;
@@ -102,7 +103,20 @@ export function PatientPassportView({
   const visits = entries.filter((entry) => entry.kind === "visit");
 
   const save = (draft: PassportEntryDraft) => {
-    addEntry({ ...draft, sourceScanId: editor?.sourceScanId });
+    const index = reviewed.findIndex((scan) => scan.id === editor?.scanId);
+    const scan = reviewed[index];
+    addEntry({
+      ...draft,
+      source: scan?.confirmedAt
+        ? {
+            kind: "booklet",
+            page: index + 1,
+            excerpt: "",
+            scanId: scan.id,
+            confirmedAt: scan.confirmedAt,
+          }
+        : undefined,
+    });
     setEditor(null);
   };
 
@@ -118,7 +132,6 @@ export function PatientPassportView({
   );
 
   const renderEntry = (entry: PassportEntry) => {
-    const source = reviewed.find((scan) => scan.id === entry.sourceScanId);
     return (
       <Stamp
         key={entry.id}
@@ -128,12 +141,7 @@ export function PatientPassportView({
       >
         <small>{copy.selfReported}</small>
         {entry.note && <p>{entry.note}</p>}
-        {source && (
-          <details className={styles.source}>
-            <summary>{copy.evidence} · {source.file.name}</summary>
-            <p>{source.text}</p>
-          </details>
-        )}
+        {entry.source && <AnswerEvidenceList evidence={[entry.source]} />}
         <div data-no-print="true">
           <GlassButton size="sm" variant="ghost" onClick={() => removeEntry(entry.id)}>
             {copy.remove}
@@ -222,7 +230,7 @@ export function PatientPassportView({
                 {isVaccine ? copy.addVaccine : copy.addVisit}
               </GlassButton>}
             >
-              {editor?.kind === kind && !editor.sourceScanId && entryForm(kind)}
+              {editor?.kind === kind && !editor.scanId && entryForm(kind)}
               {items.map(renderEntry)}
               {items.length === 0 && <p>{isVaccine ? copy.emptyVaccines : copy.emptyVisits}</p>}
             </RecordGroup>
@@ -234,6 +242,7 @@ export function PatientPassportView({
           {explanations.map((item) => (
             <Stamp key={item.id} title={item.question} mark={<CoPilotChatIcon />} date={dateLabel(item.createdAtIso, locale)}>
               <p>{item.answer}</p>
+              <AnswerEvidenceList evidence={item.evidence} />
             </Stamp>
           ))}
           {explanations.length === 0 && <p>{copy.emptyExplanations}</p>}
@@ -249,12 +258,12 @@ export function PatientPassportView({
               date={scan.confirmedAt ? dateLabel(scan.confirmedAt, locale) : undefined}
             >
               <p>{scan.text}</p>
-              {editor?.sourceScanId === scan.id ? entryForm(editor.kind) : (
+              {editor?.scanId === scan.id ? entryForm(editor.kind) : (
                 <div className={styles.actions} data-no-print="true">
-                  <GlassButton size="sm" onClick={() => setEditor({ kind: "vaccine", sourceScanId: scan.id })}>
+                  <GlassButton size="sm" onClick={() => setEditor({ kind: "vaccine", scanId: scan.id })}>
                     {copy.recordFromPage}
                   </GlassButton>
-                  <GlassButton size="sm" onClick={() => setEditor({ kind: "visit", sourceScanId: scan.id })}>
+                  <GlassButton size="sm" onClick={() => setEditor({ kind: "visit", scanId: scan.id })}>
                     {copy.addVisit}
                   </GlassButton>
                 </div>

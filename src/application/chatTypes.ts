@@ -6,6 +6,7 @@ import type {
   CounterEvaluationSummary,
   VaccineEvaluation,
 } from "@/domain/types";
+import type { SessionAnswerEvidence } from "./sessionAnswerEvidence";
 
 export type AgentToolName =
   | "guardrail.zero_trust"
@@ -71,6 +72,7 @@ export interface ChatTurnMessage {
   readonly role: "user" | "assistant";
   readonly createdAtIso: string;
   readonly text: string;
+  readonly evidence?: readonly SessionAnswerEvidence[];
   readonly steeredFromPrompt?: string;
   readonly diarizedSegments?: readonly DiarizedSegment[];
   readonly traces?: readonly AgentTraceStep[];
