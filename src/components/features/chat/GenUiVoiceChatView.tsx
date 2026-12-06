@@ -19,6 +19,7 @@ import {
   CoPilotChatIcon,
 } from "@/components/ui/icons";
 import { useTessSession } from "@/hooks/useTessSession";
+import { consultationClarification } from "@/i18n/consultationClarification";
 import {
   connectRealtimeGateway,
   type RealtimeWsHandle,
@@ -38,12 +39,12 @@ const QUICK_PROMPTS = [
 ] as const;
 
 export function GenUiVoiceChatView() {
-  const { dict, hasUnreviewedScans } = useTessSession();
+  const { dict, locale, hasUnreviewedScans } = useTessSession();
   const [wsState, setWsState] = useState<WsConnectionState>("local_duplex");
   const [input, setInput] = useState("");
   const [triggerIndex, setTriggerIndex] = useState(0);
   const wsRef = useRef<RealtimeWsHandle | null>(null);
-  const { messages, pendingPrompt, failedPrompt, executePrompt } =
+  const { messages, pendingPrompt, failure, executePrompt } =
     useQuestionTurns(wsRef);
 
   useEffect(() => {
@@ -129,13 +130,15 @@ export function GenUiVoiceChatView() {
         <BookletImageReview />
         <ChatMessageFeed messages={messages} />
         {pendingPrompt && <p role="status">{dict.chat.loadingAnswer}</p>}
-        {failedPrompt && (
+        {failure && (
           <div role="alert" className={styles.requestError}>
-            <span>{dict.chat.requestFailed}</span>
+            <span>{failure.reason === "evidence"
+              ? consultationClarification(locale, "evidence_unverified")
+              : dict.chat.requestFailed}</span>
             <GlassButton
               size="sm"
               disabled={hasUnreviewedScans}
-              onClick={() => void executePrompt(failedPrompt)}
+              onClick={() => void executePrompt(failure.prompt)}
             >
               {dict.chat.retry}
             </GlassButton>
