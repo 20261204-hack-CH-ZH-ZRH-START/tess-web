@@ -31,6 +31,7 @@
 .uploadBtn {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
@@ -42,7 +43,151 @@
 }
 
 .hiddenFile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.uploadBtn:focus-within,
+.previewButton:focus-visible {
+  outline: 0.125rem solid var(--accent-primary);
+  outline-offset: var(--space-1);
+}
+
+.reviewSection,
+.reviewPage,
+.transcript {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.reviewSection {
+  padding: var(--space-3) 0;
+}
+
+.uploadActions,
+.reviewActions,
+.reviewHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.uploadHint,
+.reviewPage p,
+.reviewSection p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.captureBtn {
   display: none;
+}
+
+@media (pointer: coarse) {
+  .captureBtn {
+    display: inline-flex;
+  }
+}
+
+.reviewPage {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 0.0625rem solid var(--border-strong);
+  background: var(--bg-surface);
+}
+
+.reviewHeader {
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.reviewGrid {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .reviewGrid {
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
+  }
+}
+
+.previewButton {
+  padding: 0;
+  overflow: hidden;
+  border: 0.0625rem solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--accent-primary);
+  background: var(--bg-elevated);
+  cursor: zoom-in;
+}
+
+.previewButton span {
+  display: block;
+  padding: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.reviewImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 15rem;
+  object-fit: contain;
+}
+
+.previewDialog {
+  margin: auto;
+  max-width: 94vw;
+  padding: var(--space-3);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 0.0625rem solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.previewDialog::backdrop {
+  background: var(--bg-glass-strong);
+}
+
+.originalScroll {
+  margin-top: var(--space-2);
+  max-height: 76vh;
+  overflow: auto;
+}
+
+.originalImage {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: auto;
+}
+
+.transcript label {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.transcript textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: 0.0625rem solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  resize: vertical;
 }
 
 .splitGrid {

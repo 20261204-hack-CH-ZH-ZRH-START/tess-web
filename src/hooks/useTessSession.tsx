@@ -29,6 +29,8 @@ import {
   type TessSessionContextValue,
   type ThemeMode,
 } from "@/hooks/tessSessionTypes";
+import { useBookletScans } from "@/hooks/useBookletScans";
+import { usePatientPassport } from "@/hooks/usePatientPassport";
 import { getDictionary } from "@/i18n";
 
 export type {
@@ -53,6 +55,14 @@ export function TessSessionProvider({
   const [activeBookletId, setActiveBookletId] = useState<BookletId | null>(
     "B1",
   );
+  const [selectedSampleId, setSelectedSampleId] = useState<BookletId | null>(
+    null,
+  );
+  const [sessionRevision, setSessionRevision] = useState(0);
+  const scans = useBookletScans();
+  const passport = usePatientPassport();
+  const { addBookletImages, clearBookletScans } = scans;
+  const { clearPassport } = passport;
   const [intake, setIntake] = useState<PatientIntake>(() =>
     bookletToPatientIntake(getBookletPreset("B1")),
   );
@@ -140,12 +150,33 @@ export function TessSessionProvider({
     }));
   }, []);
 
-  const loadBookletPreset = useCallback((id: BookletId) => {
-    setActiveBookletId(id);
-    setIntake(bookletToPatientIntake(getBookletPreset(id)));
-    setRelaySelections({});
-    setWipedBannerVisible(false);
-  }, []);
+  const loadBookletPreset = useCallback(
+    (id: BookletId) => {
+      clearBookletScans();
+      clearPassport();
+      setSessionRevision((n) => n + 1);
+      setSelectedSampleId(id);
+      setActiveBookletId(id);
+      setIntake(bookletToPatientIntake(getBookletPreset(id)));
+      setRelaySelections({});
+      setWipedBannerVisible(false);
+    },
+    [clearBookletScans, clearPassport],
+  );
+
+  const attachBookletImages = useCallback(
+    (files: readonly File[]) => {
+      if (!addBookletImages(files)) return false;
+      if (selectedSampleId) {
+        clearPassport();
+        setSessionRevision((n) => n + 1);
+      }
+      setSelectedSampleId(null);
+      setWipedBannerVisible(false);
+      return true;
+    },
+    [addBookletImages, selectedSampleId, clearPassport],
+  );
 
   const updateDoseRow = useCallback(
     (doseId: string, patch: Partial<DoseRecord>) => {
@@ -196,6 +227,10 @@ export function TessSessionProvider({
   );
 
   const wipeRamSession = useCallback(() => {
+    clearBookletScans();
+    clearPassport();
+    setSessionRevision((n) => n + 1);
+    setSelectedSampleId(null);
     setActiveBookletId(null);
     setRelaySelections({});
     setIntake({
@@ -208,10 +243,15 @@ export function TessSessionProvider({
       doses: [],
     });
     setWipedBannerVisible(true);
-  }, []);
+  }, [clearBookletScans, clearPassport]);
 
   const value = useMemo<TessSessionContextValue>(
     () => ({
+      ...passport,
+      ...scans,
+      addBookletImages: attachBookletImages,
+      selectedSampleId,
+      sessionRevision,
       locale,
       dict,
       theme,
@@ -238,6 +278,11 @@ export function TessSessionProvider({
       wipeRamSession,
     }),
     [
+      passport,
+      scans,
+      attachBookletImages,
+      selectedSampleId,
+      sessionRevision,
       locale,
       dict,
       theme,

@@ -7,6 +7,8 @@ import type {
   PatientIntake,
   RedFlagGates,
 } from "@/domain/types";
+import type { BookletScanSession } from "@/hooks/useBookletScans";
+import type { PatientPassportState } from "@/hooks/usePatientPassport";
 import type { UiDictionary } from "@/i18n/types";
 
 export type ThemeMode = "dark" | "light";
@@ -19,12 +21,16 @@ export interface PharmacistSession {
   readonly isDemoSandbox: boolean;
 }
 
-export interface TessSessionContextValue {
+export interface TessSessionContextValue
+  extends BookletScanSession,
+    PatientPassportState {
   readonly locale: Locale;
   readonly dict: UiDictionary;
   readonly theme: ThemeMode;
   readonly pharmacist: PharmacistSession;
   readonly activeBookletId: BookletId | null;
+  readonly selectedSampleId: BookletId | null;
+  readonly sessionRevision: number;
   readonly intake: PatientIntake;
   readonly evaluation: CounterEvaluationSummary;
   readonly relaySelections: Readonly<Record<string, "A" | "B">>;
