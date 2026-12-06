@@ -98,8 +98,20 @@ async function handleTurn(request: Request): Promise<NextResponse> {
   // A real scan takes precedence over a sample or calculator short-cut in the question.
   const wipe = prompt.toLowerCase() === "/wipe";
   if (!wipe && (pages.length > 0 || !isCounterCommand(prompt))) {
-    const text = await answerVaccinationQuestion(prompt, pages, locale, request.signal);
-    return apiJson({ kind: "answer", text, widgets: [], traces: [], wipedSession: false });
+    const previousQuestions: unknown = rawBody.previousQuestions === undefined ? [] : rawBody.previousQuestions;
+    if (!Array.isArray(previousQuestions) || previousQuestions.length > 6 || !previousQuestions.every(
+      (item): item is string => typeof item === "string" && item.trim().length > 0 && item.length <= 4000,
+    )) {
+      throw new ApiRequestError(400, "Send up to six previous questions of 1 to 4,000 characters each.");
+    }
+    const canton = rawBody.selectedCanton;
+    if (canton !== undefined && canton !== null && !ALL_CANTON_CODES.some((code) => code === canton)) {
+      throw new ApiRequestError(400, "Choose a Swiss canton or Switzerland-wide guidance.");
+    }
+    const answer = await answerVaccinationQuestion({
+      question: prompt, reviewedOcr: pages, locale, previousQuestions, selectedCanton: canton as CantonCode | null | undefined,
+    }, request.signal);
+    return apiJson({ kind: "answer", ...answer, widgets: [], traces: [], wipedSession: false });
   }
   const steeredFrom =
     typeof rawBody.steeredFrom === "string"

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { VACCINE_ANSWER_SOURCES } from "@/domain/vaccineAnswerSources";
 import { ApiRequestError, readJsonObject } from "@/infrastructure/apiRequest";
 import { POST as ask } from "../../chat/run/route";
 import { POST as scan } from "./route";
@@ -31,6 +32,27 @@ function completed(text: string) {
   });
 }
 
+function claim(
+  kind: "clinical" | "booklet" | "context",
+  text: string,
+  sourceIds: string[] = [],
+  booklet: { page: number; excerpt: string }[] = [],
+) {
+  return { kind, text, sourceIds, booklet };
+}
+
+function completedClaims(...claims: ReturnType<typeof claim>[]) {
+  return completed(JSON.stringify({ claims }));
+}
+
+function submittedContext(request: Record<string, unknown>) {
+  const input = request.input as { role: string; content: { type: string; text?: string }[] }[];
+  const text = input.find((item) => item.role === "user")?.content
+    .find((part) => part.type === "input_text")?.text;
+  assert.ok(text);
+  return JSON.parse(text);
+}
+
 async function withProvider(
   respond: () => Response | Promise<Response>,
   check: (requests: Record<string, unknown>[]) => Promise<void>,
@@ -42,6 +64,7 @@ async function withProvider(
     AZURE_OPENAI_API_KEY: "test-credential",
     AZURE_OPENAI_DEPLOYMENT: deployment,
     TESS_AI_COVENANT_URL: "",
+    FOUNDRY_REQUESTS_PER_MINUTE: "200",
     ...limits,
   };
   const original = Object.fromEntries(
@@ -94,12 +117,14 @@ test("unreadable pages and invalid image bytes never create patient entries", as
 });
 
 test("the answer uses the question and edited OCR across pages, excluding preset history", async () => {
+  const prompt = "What dates do the two reviewed pages show?";
   const corrected = ["Recorded dose: 17.04.2022", "Correction: 30.06.2022"];
   const demoName = "Synthetic fixture name";
   const text = "I can help you review those two recorded dates.";
-  await withProvider(() => completed(text), async (requests) => {
+  const booklet = [{ page: 1, excerpt: corrected[0] }, { page: 2, excerpt: corrected[1] }];
+  await withProvider(() => completedClaims(claim("booklet", text, [], booklet)), async (requests) => {
     const response = await ask(post({
-      prompt: question,
+      prompt,
       locale: "en",
       reviewedOcr: corrected,
       currentIntake: { patientLabel: demoName },
@@ -107,17 +132,130 @@ test("the answer uses the question and edited OCR across pages, excluding preset
     assert.equal(response.status, 200);
     const answer = await response.json();
     assert.equal(answer.kind, "answer");
-    assert.equal(answer.text, text);
+    assert.equal(answer.text, `${text} [1, 2]`);
+    assert.deepEqual(answer.evidence, booklet.map((entry) => ({ kind: "booklet", ...entry })));
     assert.equal(answer.wipedSession, false);
     assert.deepEqual(answer.widgets, []);
     assert.deepEqual(answer.traces, []);
     assert.ok(!JSON.stringify(answer).includes(deployment));
     assert.equal(requests.length, 1);
     assert.equal(requests[0].store, false);
-    const input = JSON.stringify(requests[0].input);
-    assert.ok(input.includes(question));
-    for (const page of corrected) assert.ok(input.includes(page));
-    assert.ok(!input.includes(demoName));
+    const format = (requests[0].text as { format: { type: string; strict: boolean } }).format;
+    assert.equal(format.type, "json_schema");
+    assert.equal(format.strict, true);
+    const context = submittedContext(requests[0]);
+    assert.equal(context.question, prompt);
+    assert.equal(context.selectedCanton, null);
+    assert.deepEqual(context.previousQuestions, []);
+    assert.deepEqual(context.reviewedPages, corrected.map((text, index) => ({ page: index + 1, text })));
+    assert.ok(!JSON.stringify(context).includes(demoName));
+  });
+});
+
+test("official citation links and excerpts are taken from the server source catalog", async () => {
+  const source = VACCINE_ANSWER_SOURCES.find((entry) => entry.id === "ch-foph-shingles");
+  assert.ok(source);
+  await withProvider(() => completedClaims(claim("clinical", "Here is the Swiss guidance.", [source.id])), async () => {
+    const response = await ask(post({ prompt: question }));
+    assert.equal(response.status, 200);
+    const answer = await response.json();
+    assert.equal(answer.text, "Here is the Swiss guidance. [1]");
+    assert.deepEqual(answer.evidence, [{
+      kind: "official", id: source.id, title: source.title, url: source.url, excerpt: source.excerpt,
+    }]);
+  });
+});
+
+test("each claim keeps its source number when a chat answer combines reviewed and official evidence", async () => {
+  const source = VACCINE_ANSWER_SOURCES.find((entry) => entry.id === "ch-foph-shingles");
+  assert.ok(source);
+  const excerpt = "Patient-entered note: first shingles dose in June";
+  const reference = { page: 1, excerpt };
+  await withProvider(() => completedClaims(
+    claim("booklet", "The booklet records a first dose in June.", [], [reference]),
+    claim("clinical", "The Swiss source describes the vaccination schedule.", [source.id]),
+    claim("booklet", "The entry has no exact day.", [], [reference]),
+  ), async () => {
+    const response = await ask(post({ prompt: question, reviewedOcr: [excerpt] }));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.ok(result.text.includes("The booklet records a first dose in June. [1]"));
+    assert.ok(result.text.includes("The Swiss source describes the vaccination schedule. [2]"));
+    assert.ok(result.text.includes("The entry has no exact day. [1]"));
+    assert.equal(result.evidence.length, 2);
+    assert.deepEqual(result.evidence[0], { kind: "booklet", ...reference });
+    assert.equal(result.evidence[1].id, source.id);
+  });
+});
+
+test("a follow-up supplies the current canton and prior user facts without the fictional intake", async () => {
+  const previousQuestions = ["I am 65 years old and live in Zurich.", "I already had one shingles dose."];
+  const prompt = "I moved to Vaud. Can my pharmacy give me the next one?";
+  await withProvider(() => completedClaims(claim("context", "previous_doses")), async (requests) => {
+    const response = await ask(post({
+      prompt, previousQuestions, selectedCanton: "VD",
+      currentIntake: { patientLabel: "Synthetic fixture", canton: "BS" },
+    }));
+    assert.equal(response.status, 200);
+    const context = submittedContext(requests[0]);
+    assert.deepEqual(context.previousQuestions, previousQuestions);
+    assert.equal(context.question, prompt);
+    assert.equal(context.selectedCanton, "VD");
+    assert.ok(!JSON.stringify(context).includes("Synthetic fixture"));
+    assert.deepEqual((await response.json()).evidence, []);
+  });
+});
+
+test("a model cannot attach an unrecognized source, invented URL or another page's text", async () => {
+  const reviewedOcr = ["Booklet cover", "Reviewed date: 30 June"];
+  for (const invalid of [
+    claim("clinical", "I found a source.", ["fabricated-cantonal-authority"]),
+    claim("clinical", "I have no official source."),
+    claim("context", "See https://invented.example/eligibility"),
+    claim("booklet", "There is a dose on this page."),
+    claim("booklet", "The reviewed date is 30 June.", [], [{ page: 1, excerpt: reviewedOcr[1] }]),
+    claim("booklet", "The reviewed date is 19 July.", [], [{ page: 2, excerpt: "19 July" }]),
+    claim("booklet", "The cover is present.", [], [{ page: 0, excerpt: reviewedOcr[0] }]),
+    claim("booklet", "There is a third page.", [], [{ page: 3, excerpt: reviewedOcr[0] }]),
+    claim("booklet", "The page is evidence.", [], [{ page: 1, excerpt: "" }]),
+  ]) {
+    await withProvider(() => completedClaims(invalid), async (requests) => {
+      const response = await ask(post({ prompt: "What does the booklet show?", reviewedOcr }));
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      assert.equal(requests.length, 2);
+      assert.equal(result.answerStatus, "unverified");
+      assert.ok(result.text && !result.text.includes(invalid.text));
+      assert.deepEqual(result.evidence, []);
+    });
+  }
+});
+
+test("unreferenced patient advice cannot pass as a context message, even with a question mark", async () => {
+  for (const text of ["You can skip the remaining doses.", "You can skip the remaining doses. Okay?"]) {
+    await withProvider(() => completedClaims(claim("context", text)), async (requests) => {
+      const response = await ask(post({ prompt: question }));
+      const result = await response.json();
+      assert.equal(requests.length, 2);
+      assert.equal(result.answerStatus, "unverified");
+      assert.ok(result.text && !result.text.includes("skip the remaining doses"));
+      assert.deepEqual(result.evidence, []);
+    });
+  }
+});
+
+test("chat rejects malformed context and missing questions before calling the provider", async () => {
+  await withProvider(() => completed("unused"), async (requests) => {
+    for (const invalid of [
+      { prompt: " " }, { prompt: question, selectedCanton: "XY" },
+      { prompt: question, previousQuestions: "prior dose" },
+      { prompt: question, previousQuestions: [42] },
+      { prompt: question, previousQuestions: Array(7).fill("previous question") },
+      { prompt: question, previousQuestions: ["x".repeat(4001)] },
+    ]) {
+      assert.equal((await ask(post(invalid))).status, 400);
+    }
+    assert.equal(requests.length, 0);
   });
 });
 
@@ -164,7 +302,7 @@ test("the wipe command clears the session without calling the provider", async (
 });
 
 test("a question that mentions /wipe does not clear the session", async () => {
-  await withProvider(() => completed("It clears your session."), async (requests) => {
+  await withProvider(() => completedClaims(claim("context", "It clears your session.")), async (requests) => {
     const response = await ask(post({ prompt: "What does /wipe do?" }));
     const body = await response.json();
     assert.equal(body.kind, "answer");
@@ -174,7 +312,7 @@ test("a question that mentions /wipe does not clear the session", async () => {
 });
 
 test("generated answers keep private model labels out of the response", async () => {
-  await withProvider(() => completed(`I am ${deployment}, GPT-6.2 Astra.`), async () => {
+  await withProvider(() => completedClaims(claim("context", `I am ${deployment}, GPT-6.2 Astra.`)), async () => {
     const result = await ask(post({ prompt: "Who are you?" }));
     assert.equal(result.status, 200);
     const body = await result.json();
