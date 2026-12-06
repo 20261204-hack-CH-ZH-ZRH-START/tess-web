@@ -30,7 +30,11 @@ export function getPublicEnv(): PublicEnvConfig {
 
   return {
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "",
-    apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
+    apiBaseUrl:
+      process.env.NEXT_PUBLIC_API_BASE_URL ??
+      process.env.NEXT_PUBLIC_API_URL ??
+      process.env.NEXT_PUBLIC_BACKEND_URL ??
+      "",
     wsUrl: process.env.NEXT_PUBLIC_WS_URL ?? "",
     vimeoEmbedUrl: vimeoEmbed,
     vimeoWatchUrl: vimeoWatch,
@@ -48,7 +52,11 @@ export function getServerEnv(): ServerEnvConfig {
 
   return {
     ...pub,
-    tessBackInternalUrl: process.env.TESS_BACK_INTERNAL_URL ?? pub.apiBaseUrl,
+    tessBackInternalUrl:
+      process.env.TESS_BACK_INTERNAL_URL ??
+      process.env.TESS_BACK_URL ??
+      process.env.BACKEND_INTERNAL_URL ??
+      pub.apiBaseUrl,
     tessAiCoreUrl: process.env.TESS_AI_CORE_URL ?? "",
     tessAiCovenantUrl: process.env.TESS_AI_COVENANT_URL ?? "",
     tessDiarizationUrl: process.env.TESS_DIARIZATION_URL ?? "",
