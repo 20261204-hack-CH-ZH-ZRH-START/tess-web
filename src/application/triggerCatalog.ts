@@ -125,10 +125,13 @@ const COUNTER_TOKENS = new Set(
 );
 
 export function isCounterCommand(prompt: string): boolean {
-  const normalized = prompt.trim().toLowerCase();
-  const [firstToken] = normalized.split(/\s+/, 1);
-  if (firstToken === "/wipe") return normalized === "/wipe";
-  return COUNTER_TOKENS.has(firstToken);
+  const tokens = prompt.trim().toLowerCase().split(/\s+/);
+  if (tokens.includes("/wipe")) return tokens.length === 1;
+  for (const token of tokens) {
+    if (!COUNTER_TOKENS.has(token)) return false;
+    if (token.startsWith("/")) return true;
+  }
+  return true;
 }
 
 export function matchActiveTrigger(

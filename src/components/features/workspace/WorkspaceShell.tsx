@@ -24,7 +24,10 @@ export function WorkspaceShell({
 
   return (
     <div className={styles.shell}>
-      <TopUtilityBar showWorkspaceControls />
+      <TopUtilityBar
+        showWorkspaceControls
+        patientView={activeTab !== "counter" && activeTab !== "canvas"}
+      />
 
       <main className={styles.mainContent}>
         {activeTab === "counter" && <CounterAssistantView />}

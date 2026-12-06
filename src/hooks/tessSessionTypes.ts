@@ -30,6 +30,7 @@ export interface TessSessionContextValue
   readonly pharmacist: PharmacistSession;
   readonly activeBookletId: BookletId | null;
   readonly selectedSampleId: BookletId | null;
+  readonly selectedCanton: CantonCode | null | undefined;
   readonly sessionRevision: number;
   readonly intake: PatientIntake;
   readonly evaluation: CounterEvaluationSummary;
@@ -39,7 +40,7 @@ export interface TessSessionContextValue
   readonly toggleTheme: () => void;
   readonly loginDemoPharmacist: () => void;
   readonly loginCustomPharmacist: (email: string, fphId: string) => void;
-  readonly setCanton: (canton: CantonCode) => void;
+  readonly setCanton: (canton: CantonCode | null) => void;
   readonly updatePatientMeta: (
     patch: Partial<
       Pick<

@@ -13,23 +13,25 @@ import {
 } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { getAllCantons } from "@/domain/t01Repository";
-import type { CantonCode } from "@/domain/types";
 import { useTessSession } from "@/hooks/useTessSession";
 import { SUPPORTED_LOCALES } from "@/i18n";
 import styles from "./TopUtilityBarStyles.module.css";
 
 export interface TopUtilityBarProps {
   readonly showWorkspaceControls?: boolean;
+  readonly patientView?: boolean;
 }
 
 export function TopUtilityBar({
   showWorkspaceControls = false,
+  patientView = false,
 }: TopUtilityBarProps) {
   const {
     locale,
     dict,
     theme,
     intake,
+    selectedCanton,
     pharmacist,
     wipedBannerVisible,
     setLocale,
@@ -69,11 +71,16 @@ export function TopUtilityBar({
               <label className={styles.cantonLabel}>
                 <span className={styles.cantonPrefix}>CH ·</span>
                 <select
-                  aria-label="Swiss Canton"
-                  value={intake.canton}
-                  onChange={(e) => setCanton(e.target.value as CantonCode)}
+                  aria-label={dict.topBar.cantonLabel}
+                  value={patientView ? (selectedCanton ?? "") : intake.canton}
+                  onChange={(e) =>
+                    setCanton(cantons.find((c) => c.code === e.target.value)?.code ?? null)
+                  }
                   className={styles.cantonSelect}
                 >
+                  {patientView && (
+                    <option value="">{dict.topBar.unspecifiedCanton}</option>
+                  )}
                   {cantons.map((c) => (
                     <option key={c.code} value={c.code}>
                       {c.code} — {c.name}
@@ -84,17 +91,19 @@ export function TopUtilityBar({
             </Tooltip>
           )}
 
-          <Tooltip content={dict.topBar.clocksTooltip} position="bottom">
-            <button type="button" className={styles.clocksPill}>
-              <span>{dict.topBar.packClock}</span>
-              <span className={styles.sep}>·</span>
-              <strong className={styles.evalClock}>
-                {dict.topBar.evalClock}
-              </strong>
-              <span className={styles.sep}>·</span>
-              <span>{dict.topBar.klvClock}</span>
-            </button>
-          </Tooltip>
+          {!patientView && (
+            <Tooltip content={dict.topBar.clocksTooltip} position="bottom">
+              <button type="button" className={styles.clocksPill}>
+                <span>{dict.topBar.packClock}</span>
+                <span className={styles.sep}>·</span>
+                <strong className={styles.evalClock}>
+                  {dict.topBar.evalClock}
+                </strong>
+                <span className={styles.sep}>·</span>
+                <span>{dict.topBar.klvClock}</span>
+              </button>
+            </Tooltip>
+          )}
 
           <fieldset
             className={styles.localeGroup}

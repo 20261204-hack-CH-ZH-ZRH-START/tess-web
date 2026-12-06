@@ -36,6 +36,8 @@ export interface UiDictionary {
     readonly deck: string;
   };
   readonly topBar: {
+    readonly cantonLabel: string;
+    readonly unspecifiedCanton: string;
     readonly cantonTooltip: string;
     readonly clocksTooltip: string;
     readonly packClock: string;
@@ -124,6 +126,7 @@ export interface UiDictionary {
     readonly micMute: string;
     readonly micUnmute: string;
     readonly simulateNoisyTurn: string;
+    readonly you: string;
     readonly speakerPharmacist: string;
     readonly speakerPatient: string;
     readonly speakerInterference: string;

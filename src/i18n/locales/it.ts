@@ -33,8 +33,9 @@ export const IT_DICTIONARY: UiDictionary = {
     deck: "Pitch Deck",
   },
   topBar: {
-    cantonTooltip:
-      "Cambia cantone svizzero attivo (ricalcola subito i permessi T01)",
+    cantonLabel: "Cantone svizzero",
+    unspecifiedCanton: "Nessun cantone selezionato",
+    cantonTooltip: "Scelga un cantone per conoscere le condizioni di vaccinazione in farmacia.",
     clocksTooltip:
       "Tre riferimenti temporali: Congelamento dati, Valutazione e Riforma OPre/KLV",
     packClock: "Pack: 02.12.2026",
@@ -188,6 +189,7 @@ export const IT_DICTIONARY: UiDictionary = {
     micMute: "Muta Mic",
     micUnmute: "Attiva Mic",
     simulateNoisyTurn: "Simula Banco Rumoroso (S0 + S1 + Interferenza S2)",
+    you: "Tu",
     speakerPharmacist: "S0 · Farmacista",
     speakerPatient: "S1 · Paziente",
     speakerInterference: "S2 · Rumore Filtrato",

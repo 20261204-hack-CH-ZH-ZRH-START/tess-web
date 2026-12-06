@@ -58,6 +58,9 @@ export function TessSessionProvider({
   const [selectedSampleId, setSelectedSampleId] = useState<BookletId | null>(
     null,
   );
+  // An untouched selector allows a canton mentioned in an earlier patient question.
+  // Clearing a selection explicitly requests the nationwide view.
+  const [selectedCanton, setSelectedCanton] = useState<CantonCode | null>();
   const [sessionRevision, setSessionRevision] = useState(0);
   const scans = useBookletScans();
   const passport = usePatientPassport();
@@ -107,8 +110,9 @@ export function TessSessionProvider({
     });
   }, []);
 
-  const setCanton = useCallback((canton: CantonCode) => {
-    setIntake((prev) => ({ ...prev, canton }));
+  const setCanton = useCallback((canton: CantonCode | null) => {
+    setSelectedCanton(canton);
+    if (canton) setIntake((prev) => ({ ...prev, canton }));
   }, []);
 
   const updatePatientMeta = useCallback(
@@ -156,6 +160,7 @@ export function TessSessionProvider({
       clearPassport();
       setSessionRevision((n) => n + 1);
       setSelectedSampleId(id);
+      setSelectedCanton(undefined);
       setActiveBookletId(id);
       setIntake(bookletToPatientIntake(getBookletPreset(id)));
       setRelaySelections({});
@@ -169,6 +174,7 @@ export function TessSessionProvider({
       if (!addBookletImages(files)) return false;
       if (selectedSampleId) {
         clearPassport();
+        setSelectedCanton(undefined);
         setSessionRevision((n) => n + 1);
       }
       setSelectedSampleId(null);
@@ -231,6 +237,7 @@ export function TessSessionProvider({
     clearPassport();
     setSessionRevision((n) => n + 1);
     setSelectedSampleId(null);
+    setSelectedCanton(undefined);
     setActiveBookletId(null);
     setRelaySelections({});
     setIntake({
@@ -251,6 +258,7 @@ export function TessSessionProvider({
       ...scans,
       addBookletImages: attachBookletImages,
       selectedSampleId,
+      selectedCanton,
       sessionRevision,
       locale,
       dict,
@@ -282,6 +290,7 @@ export function TessSessionProvider({
       scans,
       attachBookletImages,
       selectedSampleId,
+      selectedCanton,
       sessionRevision,
       locale,
       dict,

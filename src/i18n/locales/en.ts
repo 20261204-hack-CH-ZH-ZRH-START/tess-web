@@ -33,8 +33,9 @@ export const EN_DICTIONARY: UiDictionary = {
     deck: "Pitch Deck",
   },
   topBar: {
-    cantonTooltip:
-      "Switch active Swiss canton (recomputes T01 pharmacy permissions immediately)",
+    cantonLabel: "Swiss Canton",
+    unspecifiedCanton: "No canton selected",
+    cantonTooltip: "Choose a canton for local pharmacy vaccination guidance.",
     clocksTooltip:
       "Three separated regulatory clocks: Data Pack Freeze, Evaluation Date, and KLV Reform",
     packClock: "Pack: 02.12.2026",
@@ -187,6 +188,7 @@ export const EN_DICTIONARY: UiDictionary = {
     micUnmute: "Unmute Mic",
     simulateNoisyTurn:
       "Simulate Noisy Pharmacy Counter Turn (S0 + S1 + S2 Interference)",
+    you: "You",
     speakerPharmacist: "S0 · Pharmacist",
     speakerPatient: "S1 · Patient",
     speakerInterference: "S2 · Background Suppressed",

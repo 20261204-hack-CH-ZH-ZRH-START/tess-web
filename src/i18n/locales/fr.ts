@@ -33,8 +33,9 @@ export const FR_DICTIONARY: UiDictionary = {
     deck: "Pitch Deck",
   },
   topBar: {
-    cantonTooltip:
-      "Changer de canton suisse actif (recalcule immédiatement le droit cantonal T01)",
+    cantonLabel: "Canton suisse",
+    unspecifiedCanton: "Aucun canton sélectionné",
+    cantonTooltip: "Choisissez un canton pour connaître les conditions de vaccination en pharmacie.",
     clocksTooltip:
       "Trois horloges réglementaires : Gel des données, Date d'évaluation et Réforme OPAS/KLV",
     packClock: "Pack : 02.12.2026",
@@ -189,6 +190,7 @@ export const FR_DICTIONARY: UiDictionary = {
     micMute: "Couper Micro",
     micUnmute: "Activer Micro",
     simulateNoisyTurn: "Simuler Comptoir Bruyant (S0 + S1 + Interférence S2)",
+    you: "Vous",
     speakerPharmacist: "S0 · Pharmacien(ne)",
     speakerPatient: "S1 · Patient(e)",
     speakerInterference: "S2 · Bruit Filtré",

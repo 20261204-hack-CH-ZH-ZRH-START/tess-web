@@ -33,8 +33,9 @@ export const DE_DICTIONARY: UiDictionary = {
     deck: "Pitch Deck",
   },
   topBar: {
-    cantonTooltip:
-      "Aktiven Schweizer Kanton wechseln (berechnet T01-Kompetenz sofort neu)",
+    cantonLabel: "Schweizer Kanton",
+    unspecifiedCanton: "Kein Kanton ausgewählt",
+    cantonTooltip: "Wählen Sie einen Kanton für Informationen zu Impfungen in Apotheken.",
     clocksTooltip:
       "Drei getrennte Zeitachsen: Datenstand, Referenzdatum und KLV-Reform",
     packClock: "Datenstand: 02.12.2026",
@@ -190,6 +191,7 @@ export const DE_DICTIONARY: UiDictionary = {
     micUnmute: "Mikrofon aktiv",
     simulateNoisyTurn:
       "Laute Offizin-Szene simulieren (S0 + S1 + S2 Störgeräusch)",
+    you: "Sie",
     speakerPharmacist: "S0 · Apotheker/in",
     speakerPatient: "S1 · Patient/in",
     speakerInterference: "S2 · Hintergrund gefiltert",
