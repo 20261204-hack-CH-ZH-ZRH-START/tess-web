@@ -1,0 +1,279 @@
+@media (prefers-reduced-motion: no-preference) {
+  .motionPrimary,
+  .motionAccent {
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .motionHost[data-animated="true"][data-motion="spinLoop"] .motionAccent {
+    animation: tessIconSpin 1.15s linear infinite;
+  }
+
+  .motionHost[data-animated="true"]:is(:hover, [data-animating="true"])
+    .motionPrimary,
+  :is(button, a, label):is(:hover, :focus-visible)
+    .motionHost[data-animated="true"]
+    .motionPrimary {
+    transform: scale(1.05);
+  }
+
+  .motionHost[data-animated="true"][data-motion="pop"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="pop"]
+    .motionAccent {
+    animation-name: tessIconPop;
+  }
+
+  .motionHost[data-animated="true"][data-motion="pulse"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="pulse"]
+    .motionAccent {
+    animation-name: tessIconPulse;
+  }
+
+  .motionHost[data-animated="true"][data-motion="scan"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="scan"]
+    .motionAccent {
+    animation-name: tessIconScan;
+  }
+
+  .motionHost[data-animated="true"][data-motion="wave"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="wave"]
+    .motionAccent {
+    animation-name: tessIconWave;
+  }
+
+  .motionHost[data-animated="true"][data-motion="spin"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="spin"]
+    .motionAccent {
+    animation-name: tessIconSpinOnce;
+  }
+
+  .motionHost[data-animated="true"][data-motion="spinCcw"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="spinCcw"]
+    .motionAccent {
+    animation-name: tessIconSpinCcwOnce;
+  }
+
+  .motionHost[data-animated="true"][data-motion="tilt"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="tilt"]
+    .motionAccent {
+    animation-name: tessIconTilt;
+  }
+
+  .motionHost[data-animated="true"][data-motion="shake"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="shake"]
+    .motionAccent {
+    animation-name: tessIconShake;
+  }
+
+  .motionHost[data-animated="true"][data-motion="sparkle"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="sparkle"]
+    .motionAccent {
+    animation-name: tessIconSparkle;
+  }
+
+  .motionHost[data-animated="true"][data-motion="nudgeRight"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="nudgeRight"]
+    .motionAccent {
+    animation-name: tessIconNudgeRight;
+  }
+
+  .motionHost[data-animated="true"][data-motion="nudgeLeft"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="nudgeLeft"]
+    .motionAccent {
+    animation-name: tessIconNudgeLeft;
+  }
+
+  .motionHost[data-animated="true"][data-motion="nudgeUp"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="nudgeUp"]
+    .motionAccent {
+    animation-name: tessIconNudgeUp;
+  }
+
+  .motionHost[data-animated="true"][data-motion="nudgeDown"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="nudgeDown"]
+    .motionAccent {
+    animation-name: tessIconNudgeDown;
+  }
+
+  .motionHost[data-animated="true"][data-motion="nudgeDiag"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="nudgeDiag"]
+    .motionAccent {
+    animation-name: tessIconNudgeDiag;
+  }
+
+  .motionHost[data-animated="true"][data-motion="expand"]:is(
+      :hover,
+      [data-animating="true"]
+    )
+    .motionAccent,
+  :is(button, a, label):hover
+    .motionHost[data-animated="true"][data-motion="expand"]
+    .motionAccent {
+    animation-name: tessIconExpand;
+  }
+}
+
+@keyframes tessIconPop {
+  50% {
+    transform: scale(1.22);
+  }
+}
+@keyframes tessIconPulse {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.72;
+  }
+}
+@keyframes tessIconScan {
+  40% {
+    transform: translateY(-0.14rem);
+  }
+  75% {
+    transform: translateY(0.14rem);
+  }
+}
+@keyframes tessIconWave {
+  50% {
+    transform: scaleY(1.24);
+    opacity: 0.78;
+  }
+}
+@keyframes tessIconSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tessIconSpinOnce {
+  to {
+    transform: rotate(90deg);
+  }
+}
+@keyframes tessIconSpinCcwOnce {
+  to {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes tessIconTilt {
+  40% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes tessIconShake {
+  30% {
+    transform: translateX(-0.09rem);
+  }
+  65% {
+    transform: translateX(0.09rem);
+  }
+}
+@keyframes tessIconSparkle {
+  50% {
+    transform: scale(1.2) rotate(18deg);
+  }
+}
+@keyframes tessIconNudgeRight {
+  50% {
+    transform: translateX(0.14rem);
+  }
+}
+@keyframes tessIconNudgeLeft {
+  50% {
+    transform: translateX(-0.14rem);
+  }
+}
+@keyframes tessIconNudgeUp {
+  50% {
+    transform: translateY(-0.14rem);
+  }
+}
+@keyframes tessIconNudgeDown {
+  50% {
+    transform: translateY(0.14rem);
+  }
+}
+@keyframes tessIconNudgeDiag {
+  50% {
+    transform: translate(0.11rem, -0.11rem);
+  }
+}
+@keyframes tessIconExpand {
+  50% {
+    transform: scale(1.16);
+  }
+}

@@ -1,0 +1,39 @@
+.iconRoot {
+  display: inline-block;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+  color: currentColor;
+  overflow: visible;
+  user-select: none;
+}
+
+.sizeXs {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.sizeSm {
+  width: 1rem;
+  height: 1rem;
+}
+
+.sizeMd {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.sizeLg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sizeXl {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.primaryLayer,
+.accentLayer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
