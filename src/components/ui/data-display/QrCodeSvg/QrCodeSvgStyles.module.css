@@ -1,0 +1,14 @@
+.frame {
+  display: inline-flex;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 0.0625rem solid var(--border-accent);
+  box-shadow: var(--shadow-card);
+}
+
+.svg {
+  width: 9.75rem;
+  height: 9.75rem;
+  display: block;
+}
