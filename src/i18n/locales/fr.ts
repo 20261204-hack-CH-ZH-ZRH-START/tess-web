@@ -4,7 +4,7 @@ export const FR_DICTIONARY: UiDictionary = {
   locale: "fr",
   localeLabel: "FR",
   brandTitle: "Tess — Le Navigateur Vaccinal de Confiance",
-  brandTagline: "Aide à la Décision Officinale Suisse · Zéro Rétention PII",
+  brandTagline: "Aide à la vaccination pour les pharmacies suisses",
   demoPharmacistBadge:
     "Dre sc. ETH Elena Vogt · Apotheke am Paradeplatz · Bac à sable fictif",
   oneClickDemoLogin: "Connexion 1-Clic Compte Pharmacien Démo",
@@ -17,7 +17,7 @@ export const FR_DICTIONARY: UiDictionary = {
   kpiCounterSpeed: "<30s au Comptoir",
   kpiCantons: "26 Cantons · 208 Règles T01",
   kpiCoreVaccines: "8 Vaccins Clés + 6 Bonus",
-  kpiZeroPii: "100% RAM-Only · Zéro PII",
+  kpiZeroPii: "Données patient dans le stockage persistant du navigateur",
   loginTitle: "Authentification Comptoir Officinal",
   loginSubtitle:
     "Connectez-vous avec votre certificat FPH ou lancez immédiatement la session fictive en 1 clic.",
@@ -42,10 +42,11 @@ export const FR_DICTIONARY: UiDictionary = {
     klvClock: "OPAS : 01.01.2027",
     themeDark: "Mode Sombre (Obsidienne)",
     themeLight: "Mode Clair (Porcelaine)",
-    wipeRam: "Purger Session RAM",
+    wipeRam: "Effacer cette session",
     wipeRamTooltip:
-      "Purge immédiate zéro-rétention : efface toutes les données patient en mémoire vive",
-    wipedBanner: "Session RAM purgée — aucune donnée patient conservée.",
+      "Effacez les données patient de cette session du navigateur. Le prestataire cloud applique sa propre politique de conservation.",
+    wipedBanner:
+      "Les données patient ont été effacées de cette session du navigateur.",
   },
   vaccines: {
     influenza: "Grippe saisonnière (Influenza)",
@@ -135,7 +136,7 @@ export const FR_DICTIONARY: UiDictionary = {
       "Choisissez les carnets fictifs B1–B5 ou importez une photo. Chaque modification recalcule les 3 axes en <50ms.",
     uploadLabel: "Importer ou Photographier un Carnet",
     uploadHint:
-      "JPEG/PNG · Analyse RAM éphémère via Gemini Vision + moteur déterministe",
+      "Envoyez une image pour en extraire le texte dans le cloud, puis comparez le résultat à l’original.",
     analyzingScan:
       "Extraction des dates manuscrites, vignettes et zones de confiance...",
     relayTitle: "Booklet Relay — Résolution Humaine des Ambiguïtés",
@@ -155,7 +156,7 @@ export const FR_DICTIONARY: UiDictionary = {
       "Résumé neutre sans marque des vaccins dus, réactions fréquentes (D01), prochaine étape et code QR.",
     qrTitle: "Résumé Mobile QR à Emporter",
     qrCaption:
-      "Scannez avec l'appareil photo — encodé en SVG sans stockage serveur.",
+      "Scannez ce code avec votre téléphone. Le résumé est directement encodé dans le code QR.",
     printButton: "Imprimer / Enregistrer PDF",
     dueNowSection: "Vaccinations Recommandées Maintenant",
     upToDateSection: "Documentées & Actuellement à Jour",
@@ -167,12 +168,18 @@ export const FR_DICTIONARY: UiDictionary = {
       "Synthèse d'information officinale — ne constitue pas un diagnostic médical. Environnement fictif.",
   },
   chat: {
-    title: "Copilote Clinique GenUI & Voix Nemotron-3",
+    title: "Questions sur les vaccins",
     subtitle:
-      "Tapez @ (carnets/docs), / (commandes) ou $ (vaccins/cantons). Chaque réponse génère des cartes GenUI citées et traces temps réel.",
-    inputPlaceholder:
-      "Demandez à Tess ou tapez @B2, /evaluate, $zoster, $NE...",
-    sendButton: "Lancer l'Analyse",
+      "Posez une question sur un vaccin. Si vous joignez un carnet, vérifiez le texte reconnu avant d’envoyer la question.",
+    inputPlaceholder: "Écrivez votre question sur les vaccins",
+    sendButton: "Envoyer",
+    exampleQuestion: "J’ai 65 ans. Puis-je me faire vacciner contre le zona ?",
+    requestFailed: "Tess n’a pas pu obtenir de réponse. Veuillez réessayer.",
+    loadingAnswer: "Préparation de la réponse…",
+    reviewRequired:
+      "Avant l’envoi, confirmez le texte de chaque pièce jointe ou retirez-la.",
+    retry: "Réessayer",
+    speakerLabels: "Identification des voix",
     steerButton: "Piloter en Cours",
     steeredBadge: "Session Pilotée en Direct",
     tracesHeader: "Traces Temps Réel Agents & Moteur de Règles",

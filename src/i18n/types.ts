@@ -109,6 +109,12 @@ export interface UiDictionary {
     readonly subtitle: string;
     readonly inputPlaceholder: string;
     readonly sendButton: string;
+    readonly exampleQuestion: string;
+    readonly requestFailed: string;
+    readonly loadingAnswer: string;
+    readonly reviewRequired: string;
+    readonly retry: string;
+    readonly speakerLabels: string;
     readonly steerButton: string;
     readonly steeredBadge: string;
     readonly tracesHeader: string;

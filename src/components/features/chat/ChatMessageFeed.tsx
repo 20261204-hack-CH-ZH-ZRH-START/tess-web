@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatTurnMessage } from "@/application/chatTypes";
 import type { matchActiveTrigger } from "@/application/triggerCatalog";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
@@ -23,9 +23,18 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
   const [expandedTraces, setExpandedTraces] = useState<Record<string, boolean>>(
     {},
   );
+  const feed = useRef<HTMLDivElement>(null);
+  const lastMessageId = messages.at(-1)?.id;
+  useEffect(() => {
+    if (!lastMessageId || !feed.current) return;
+    const last = feed.current.lastElementChild;
+    if (last instanceof HTMLElement) {
+      feed.current.scrollTop = last.offsetTop - feed.current.offsetTop;
+    }
+  }, [lastMessageId]);
 
   return (
-    <div className={styles.streamFeed}>
+    <div ref={feed} className={styles.streamFeed} role="log" aria-label={dict.chat.title}>
       {messages.map((msg) => (
         <article
           key={msg.id}
@@ -66,7 +75,7 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
                           : "warning"
                     }
                     mono
-                    tooltip={`Nemotron-3 confidence ${(seg.confidence * 100).toFixed(0)}%`}
+                    tooltip={`Speaker confidence ${(seg.confidence * 100).toFixed(0)}%`}
                   >
                     {seg.role === "pharmacist"
                       ? dict.chat.speakerPharmacist
@@ -124,7 +133,9 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
             </div>
           )}
 
-          {msg.widgets && <GenUiWidgetRenderer widgets={msg.widgets} />}
+          {msg.widgets && msg.widgets.length > 0 && (
+            <GenUiWidgetRenderer widgets={msg.widgets} />
+          )}
         </article>
       ))}
     </div>

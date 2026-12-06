@@ -4,7 +4,7 @@ export const ES_DICTIONARY: UiDictionary = {
   locale: "es",
   localeLabel: "ES",
   brandTitle: "Tess — Navegador Confiable de Vacunación",
-  brandTagline: "Soporte Clínico Farmacéutico Suizo · Cero Retención de Datos",
+  brandTagline: "Orientación sobre vacunación para farmacias suizas",
   demoPharmacistBadge:
     "Dra. sc. ETH Elena Vogt · Apotheke am Paradeplatz · Entorno Ficticio",
   oneClickDemoLogin: "Acceso en 1 Clic con Cuenta Farmacéutica Demo",
@@ -17,7 +17,8 @@ export const ES_DICTIONARY: UiDictionary = {
   kpiCounterSpeed: "<30s en Mostrador",
   kpiCantons: "26 Cantones · 208 Reglas T01",
   kpiCoreVaccines: "8 Vacunas Clave + 6 Extra",
-  kpiZeroPii: "100% solo RAM · Cero PII",
+  kpiZeroPii:
+    "Datos del paciente en el almacenamiento persistente del navegador",
   loginTitle: "Autenticación de Mostrador Farmacéutico",
   loginSubtitle:
     "Inicie sesión con credenciales FPH o entre en 1 clic con la cuenta ficticia de demostración.",
@@ -42,10 +43,11 @@ export const ES_DICTIONARY: UiDictionary = {
     klvClock: "KLV: 01.01.2027",
     themeDark: "Modo Oscuro (Obsidiana)",
     themeLight: "Modo Claro (Porcelana)",
-    wipeRam: "Borrar Sesión RAM",
+    wipeRam: "Borrar esta sesión",
     wipeRamTooltip:
-      "Borrado inmediato de privacidad: elimina todos los datos activos en memoria",
-    wipedBanner: "Sesión RAM borrada — cero datos de paciente retenidos.",
+      "Borre los datos del paciente de esta sesión del navegador. El proveedor de la nube gestiona su propia política de conservación.",
+    wipedBanner:
+      "Se han borrado los datos del paciente de esta sesión del navegador.",
   },
   vaccines: {
     influenza: "Gripe Estacional (Influenza)",
@@ -135,7 +137,7 @@ export const ES_DICTIONARY: UiDictionary = {
       "Seleccione los carnés ficticios B1–B5 o suba una foto. Cada edición recalcula los 3 ejes en <50ms.",
     uploadLabel: "Subir o Capturar Foto del Carné",
     uploadHint:
-      "JPEG/PNG · Procesado en RAM efímera con Gemini Vision + motor determinista",
+      "Suba una imagen para reconocer el texto en la nube y compárelo con el original.",
     analyzingScan:
       "Extrayendo fechas manuscritas, lotes y regiones de confianza...",
     relayTitle: "Booklet Relay — Resolución Humana de Ambigüedades",
@@ -155,7 +157,7 @@ export const ES_DICTIONARY: UiDictionary = {
       "Resumen sin marcas comerciales sobre vacunas pendientes, reacciones frecuentes (D01), siguientes pasos y código QR.",
     qrTitle: "Resumen Móvil por Código QR",
     qrCaption:
-      "Escanee con la cámara del móvil — generado en SVG sin guardar datos.",
+      "Escanee el código con el móvil. El resumen está incluido en el propio código QR.",
     printButton: "Imprimir / Guardar PDF",
     dueNowSection: "Vacunaciones Recomendadas Ahora",
     upToDateSection: "Documentadas y al Día",
@@ -166,12 +168,18 @@ export const ES_DICTIONARY: UiDictionary = {
       "Resumen orientativo de consejo farmacéutico — no constituye diagnóstico médico. Entorno ficticio.",
   },
   chat: {
-    title: "Copiloto Clínico GenUI y Voz Nemotron-3",
+    title: "Preguntas sobre vacunas",
     subtitle:
-      "Escriba @ (carnés/docs), / (comandos) o $ (vacunas/cantones). Cada respuesta muestra tarjetas GenUI y trazas en vivo.",
-    inputPlaceholder:
-      "Pregunte a Tess o escriba @B2, /evaluate, $zoster, $NE...",
-    sendButton: "Ejecutar Consulta",
+      "Haga una pregunta sobre una vacuna. Si adjunta una cartilla, revise el texto antes de enviar la pregunta.",
+    inputPlaceholder: "Escriba su pregunta sobre vacunas",
+    sendButton: "Enviar",
+    exampleQuestion: "Tengo 65 años. ¿Puedo vacunarme contra el herpes zóster?",
+    requestFailed: "Tess no pudo obtener una respuesta. Vuelva a intentarlo.",
+    loadingAnswer: "Preparando su respuesta…",
+    reviewRequired:
+      "Antes de enviar la pregunta, confirme el texto de cada archivo adjunto o retire el archivo.",
+    retry: "Volver a intentar",
+    speakerLabels: "Identificación de hablantes",
     steerButton: "Redirigir Flujo Activo",
     steeredBadge: "Sesión Redirigida en Vivo",
     tracesHeader: "Trazas en Vivo de Agentes y Reglas",

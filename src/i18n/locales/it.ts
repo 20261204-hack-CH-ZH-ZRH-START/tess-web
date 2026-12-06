@@ -4,8 +4,7 @@ export const IT_DICTIONARY: UiDictionary = {
   locale: "it",
   localeLabel: "IT",
   brandTitle: "Tess — Il Navigatore Vaccinale di Fiducia",
-  brandTagline:
-    "Supporto Decisionale Farmaceutico Svizzero · Zero Ritenzione PII",
+  brandTagline: "Guida alla vaccinazione per le farmacie svizzere",
   demoPharmacistBadge:
     "Dr.ssa sc. ETH Elena Vogt · Apotheke am Paradeplatz · Sandbox Fittizia",
   oneClickDemoLogin: "Accesso in 1 Clic con Account Farmacista Demo",
@@ -18,7 +17,7 @@ export const IT_DICTIONARY: UiDictionary = {
   kpiCounterSpeed: "<30s al Banco",
   kpiCantons: "26 Cantoni · 208 Regole T01",
   kpiCoreVaccines: "8 Vaccini Base + 6 Bonus",
-  kpiZeroPii: "100% Solo RAM · Zero PII",
+  kpiZeroPii: "Dati del paziente nella memoria persistente del browser",
   loginTitle: "Autenticazione Banco Farmacia",
   loginSubtitle:
     "Accedi con certificato FPH o avvia subito la sessione fittizia dimostrativa con 1 clic.",
@@ -43,10 +42,11 @@ export const IT_DICTIONARY: UiDictionary = {
     klvClock: "OPre: 01.01.2027",
     themeDark: "Tema Scuro (Ossidiana)",
     themeLight: "Tema Chiaro (Porcellana)",
-    wipeRam: "Azzera Sessione RAM",
+    wipeRam: "Cancella questa sessione",
     wipeRamTooltip:
-      "Cancellazione immediata privacy: rimuove tutti i dati paziente dalla memoria RAM",
-    wipedBanner: "Sessione RAM azzerata — nessun dato paziente conservato.",
+      "Cancella i dati del paziente da questa sessione del browser. Il fornitore del servizio cloud applica le proprie regole di conservazione.",
+    wipedBanner:
+      "I dati del paziente sono stati cancellati da questa sessione del browser.",
   },
   vaccines: {
     influenza: "Influenza stagionale",
@@ -136,7 +136,7 @@ export const IT_DICTIONARY: UiDictionary = {
       "Seleziona i libretti fittizi B1–B5 o carica una foto. Ogni modifica ricalcola i 3 assi in <50ms.",
     uploadLabel: "Carica o Scatta Foto del Libretto",
     uploadHint:
-      "JPEG/PNG · Analisi RAM effimera via Gemini Vision + motore deterministico",
+      "Carica un’immagine per il riconoscimento del testo nel cloud e confronta il risultato con l’originale.",
     analyzingScan:
       "Estrazione di date manoscritte, lotti e aree di confidenza...",
     relayTitle: "Booklet Relay — Risoluzione Umana delle Ambiguità",
@@ -156,7 +156,7 @@ export const IT_DICTIONARY: UiDictionary = {
       "Riepilogo senza marchi commerciali dei vaccini dovuti, reazioni comuni (D01), passi successivi e codice QR.",
     qrTitle: "Riepilogo Mobile QR da Portare con Sé",
     qrCaption:
-      "Inquadra con la fotocamera — codificato in SVG senza salvataggio su server.",
+      "Inquadra il codice con il telefono. Il riepilogo è contenuto direttamente nel codice QR.",
     printButton: "Stampa / Salva PDF",
     dueNowSection: "Vaccinazioni Raccomandate Ora",
     upToDateSection: "Documentate & Attualmente in Regola",
@@ -167,11 +167,18 @@ export const IT_DICTIONARY: UiDictionary = {
       "Riepilogo informativo di consulenza in farmacia — non costituisce diagnosi medica. Sandbox fittizia.",
   },
   chat: {
-    title: "Copilota Clinico GenUI & Voce Nemotron-3",
+    title: "Domande sui vaccini",
     subtitle:
-      "Digita @ (libretti/doc), / (comandi) o $ (vaccini/cantoni). Ogni risposta genera schede GenUI citate e tracce live.",
-    inputPlaceholder: "Chiedi a Tess o digita @B2, /evaluate, $zoster, $NE...",
-    sendButton: "Esegui Analisi",
+      "Fai una domanda su un vaccino. Se alleghi un libretto, controlla il testo riconosciuto prima di inviare la domanda.",
+    inputPlaceholder: "Scrivi la tua domanda sui vaccini",
+    sendButton: "Invia",
+    exampleQuestion: "Ho 65 anni. Posso vaccinarmi contro il fuoco di Sant’Antonio?",
+    requestFailed: "Tess non ha ricevuto una risposta. Riprova.",
+    loadingAnswer: "Preparazione della risposta…",
+    reviewRequired:
+      "Prima di inviare la domanda, conferma il testo di ogni allegato oppure rimuovi l’allegato.",
+    retry: "Riprova",
+    speakerLabels: "Identificazione delle voci",
     steerButton: "Guida Flusso Attivo",
     steeredBadge: "Sessione Guidata Live",
     tracesHeader: "Tracce Live Agenti & Motore Regole",

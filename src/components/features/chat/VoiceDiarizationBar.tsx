@@ -35,6 +35,7 @@ const SPEECH_LANG_MAP: Readonly<Record<string, string>> = {
 };
 
 export interface VoiceDiarizationBarProps {
+  readonly blocked: boolean;
   readonly onVoiceTurnReady: (
     prompt: string,
     segments: readonly DiarizedSegment[],
@@ -43,6 +44,7 @@ export interface VoiceDiarizationBarProps {
 }
 
 export function VoiceDiarizationBar({
+  blocked,
   onVoiceTurnReady,
 }: VoiceDiarizationBarProps) {
   const { locale, dict } = useTessSession();
@@ -54,9 +56,21 @@ export function VoiceDiarizationBar({
   const streamRef = useRef<MediaStream | null>(null);
   const recognitionRef = useRef<MinimalSpeechRecognition | null>(null);
   const timerRef = useRef<number | null>(null);
+  const voiceTurn = useRef(onVoiceTurnReady);
+  const call = useRef<AbortController | null>(null);
+  const simulation = useRef<AbortController | null>(null);
+  const muted = useRef(false);
+  const reviewPending = useRef(blocked);
+
+  useEffect(() => {
+    voiceTurn.current = onVoiceTurnReady;
+    reviewPending.current = blocked;
+  }, [onVoiceTurnReady, blocked]);
 
   useEffect(() => {
     return () => {
+      call.current?.abort();
+      simulation.current?.abort();
       if (timerRef.current !== null) {
         window.clearInterval(timerRef.current);
       }
@@ -68,6 +82,7 @@ export function VoiceDiarizationBar({
   }, []);
 
   const stopLiveCall = () => {
+    call.current?.abort();
     setCallActive(false);
     setMicMuted(false);
     if (timerRef.current !== null) {
@@ -83,20 +98,29 @@ export function VoiceDiarizationBar({
   };
 
   const startLiveCall = async () => {
+    call.current?.abort();
+    const controller = new AbortController();
+    call.current = controller;
+    muted.current = false;
     setCallActive(true);
     setMicMuted(false);
 
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (controller.signal.aborted) {
+        for (const track of media.getTracks()) track.stop();
+        return;
+      }
       streamRef.current = media;
     } catch {
       // Headless or denied mic: keep visual duplex bar active for simulated/speech turns
     }
 
+    if (controller.signal.aborted) return;
     timerRef.current = window.setInterval(() => {
       setRmsBars((prev) =>
         prev.map((_, i) =>
-          micMuted ? 10 : 14 + ((Date.now() / (90 + i * 17)) % 56),
+          muted.current ? 10 : 14 + ((Date.now() / (90 + i * 17)) % 56),
         ),
       );
     }, 180);
@@ -115,22 +139,29 @@ export function VoiceDiarizationBar({
         rec.onresult = async (ev) => {
           const lastIdx = ev.results.length - 1;
           const transcript = ev.results[lastIdx]?.[0]?.transcript?.trim() ?? "";
-          if (!transcript || micMuted) return;
-          const res = await fetch("/api/voice/diarize", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              transcriptHint: transcript,
-              audioEnergyRms: 0.42,
-              locale,
-            }),
-          });
-          if (res.ok) {
-            const payload = (await res.json()) as {
-              segments: readonly DiarizedSegment[];
-            };
-            onVoiceTurnReady(transcript, payload.segments, true);
+          const canSend = () =>
+            !controller.signal.aborted && !muted.current && !reviewPending.current;
+          if (!transcript || !canSend()) return;
+          let segments: readonly DiarizedSegment[] = [];
+          try {
+            const res = await fetch("/api/voice/diarize", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                transcriptHint: transcript,
+                audioEnergyRms: 0.42,
+                locale,
+              }),
+            });
+            if (res.ok) {
+              const payload = await res.json();
+              if (Array.isArray(payload.segments)) segments = payload.segments;
+            }
+          } catch {
+            // The recognized question can be submitted without speaker labels.
           }
+          if (canSend()) voiceTurn.current(transcript, segments, true);
         };
         rec.onerror = () => undefined;
         rec.start();
@@ -143,6 +174,7 @@ export function VoiceDiarizationBar({
 
   const toggleMute = () => {
     const next = !micMuted;
+    muted.current = next;
     setMicMuted(next);
     for (const track of streamRef.current?.getAudioTracks() ?? []) {
       track.enabled = !next;
@@ -150,11 +182,15 @@ export function VoiceDiarizationBar({
   };
 
   const handleSimulateNoisyCounter = async () => {
+    simulation.current?.abort();
+    const controller = new AbortController();
+    simulation.current = controller;
     const scenario = getSimulatedVoiceEncounter(locale);
     try {
       await fetch("/api/voice/diarize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           transcriptHint: scenario.synthesizedPrompt,
           audioEnergyRms: 0.58,
@@ -164,7 +200,9 @@ export function VoiceDiarizationBar({
     } catch {
       // Local deterministic diarization segments already verified
     }
-    onVoiceTurnReady(scenario.synthesizedPrompt, scenario.segments, true);
+    if (!controller.signal.aborted && !reviewPending.current) {
+      voiceTurn.current(scenario.synthesizedPrompt, scenario.segments, true);
+    }
   };
 
   return (
@@ -175,7 +213,7 @@ export function VoiceDiarizationBar({
           mono
           tooltip="Real-time speaker attribution & background pharmacy chatter suppression"
         >
-          nvidia/Nemotron-3-Diarization
+          {dict.chat.speakerLabels}
         </StatusBadge>
 
         <svg
@@ -211,6 +249,7 @@ export function VoiceDiarizationBar({
           <GlassButton
             size="sm"
             variant="primary"
+            disabled={blocked}
             onClick={startLiveCall}
             tooltip="Start live bidirectional WebRTC/WebSocket pharmacy voice co-pilot"
           >
@@ -253,6 +292,7 @@ export function VoiceDiarizationBar({
         <GlassButton
           size="sm"
           variant="secondary"
+          disabled={blocked}
           onClick={handleSimulateNoisyCounter}
           tooltip="Test multi-speaker diarization (S0 Pharmacist + S1 Patient + S2 Background Noise Suppressed)"
         >

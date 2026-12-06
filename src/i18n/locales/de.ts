@@ -4,8 +4,7 @@ export const DE_DICTIONARY: UiDictionary = {
   locale: "de",
   localeLabel: "DE",
   brandTitle: "Tess — Der Vertrauenswürdige Impf-Navigator",
-  brandTagline:
-    "Schweizer Apotheken-Entscheidungsunterstützung · Null PII-Speicherung",
+  brandTagline: "Impfberatung für Schweizer Apotheken",
   demoPharmacistBadge:
     "Dr. sc. ETH Elena Vogt · Apotheke am Paradeplatz · Fiktive Sandbox",
   oneClickDemoLogin: "1-Klick-Login mit Demo-Apothekerkonto",
@@ -18,7 +17,7 @@ export const DE_DICTIONARY: UiDictionary = {
   kpiCounterSpeed: "<30s Offizin-Entscheid",
   kpiCantons: "26 Kantone · 208 T01-Regeln",
   kpiCoreVaccines: "8 Kern- + 6 Zusatzimpfungen",
-  kpiZeroPii: "100% RAM-Only · Null PII",
+  kpiZeroPii: "Patientendaten im dauerhaften Browserspeicher",
   loginTitle: "Offizin-Authentifizierung",
   loginSubtitle:
     "Anmeldung mit FPH-Zertifikat «Impfen und Blutentnahme» oder sofortiger 1-Klick-Start im fiktiven Sandbox-Konto.",
@@ -43,10 +42,11 @@ export const DE_DICTIONARY: UiDictionary = {
     klvClock: "KLV: 01.01.2027",
     themeDark: "Dunkelmodus (Obsidian)",
     themeLight: "Hellmodus (Porzellan)",
-    wipeRam: "RAM-Sitzung löschen",
+    wipeRam: "Diese Sitzung löschen",
     wipeRamTooltip:
-      "Zero-Retention-Löschung: entfernt sofort alle aktiven Patientendaten aus dem Arbeitsspeicher",
-    wipedBanner: "RAM-Sitzung gelöscht — keine Patientendaten gespeichert.",
+      "Löschen Sie die Patientendaten aus dieser Browsersitzung. Der Cloud-Anbieter regelt die Aufbewahrung der an ihn gesendeten Daten selbst.",
+    wipedBanner:
+      "Die Patientendaten wurden aus dieser Browsersitzung gelöscht.",
   },
   vaccines: {
     influenza: "Influenza (Saisonale Grippe)",
@@ -136,7 +136,7 @@ export const DE_DICTIONARY: UiDictionary = {
       "Wählen Sie die fiktiven Impfausweise B1–B5 oder laden Sie ein Foto hoch. Jede Korrektur berechnet alle 3 Achsen in <50ms neu.",
     uploadLabel: "Impfausweis-Foto hochladen oder aufnehmen",
     uploadHint:
-      "JPEG/PNG · Flüchtige RAM-Analyse via Gemini Vision + deterministischer Regelkern",
+      "Laden Sie ein Bild zur Texterkennung in der Cloud hoch und vergleichen Sie den erkannten Text mit dem Original.",
     analyzingScan:
       "Handschriftliche Daten, Chargen und Konfidenzfelder werden extrahiert...",
     relayTitle: "Booklet Relay — Mensch-in-der-Schleife Ambiguitätsprüfung",
@@ -156,7 +156,7 @@ export const DE_DICTIONARY: UiDictionary = {
       "Markenneutrale Übersicht zu fälligen Impfungen, häufigen Reaktionen (BAG D01), nächstem Schritt und QR-Handout.",
     qrTitle: "Mobiles QR-Handout zum Mitnehmen",
     qrCaption:
-      "Mit Smartphone-Kamera scannen — direkt im SVG kodiert, ohne Server-Speicherung.",
+      "Scannen Sie den QR-Code mit Ihrem Smartphone. Die Zusammenfassung ist direkt im Code enthalten.",
     printButton: "Handout drucken / als PDF sichern",
     dueNowSection: "Aktuell empfohlene Impfungen",
     upToDateSection: "Dokumentiert & aktuell geschützt",
@@ -168,12 +168,18 @@ export const DE_DICTIONARY: UiDictionary = {
       "Orientierende Impfberatung in der Apotheke — keine ärztliche Diagnose. Fiktive Trainings-Sandbox.",
   },
   chat: {
-    title: "Generative-UI Co-Pilot & Nemotron-3 Sprachdialog",
+    title: "Fragen zu Impfungen",
     subtitle:
-      "Tippen Sie @ (Ausweise/Dokumente), / (Befehle) oder $ (Impfstoffe/Kantone). Jede Antwort liefert zitierte GenUI-Karten & Live-Traces.",
-    inputPlaceholder:
-      "Tess fragen oder @B2, /evaluate, $zoster, $NE eingeben...",
-    sendButton: "Geprüfte Antwort starten",
+      "Stellen Sie eine Frage zu einer Impfung. Wenn Sie einen Impfausweis anhängen, prüfen Sie vor dem Senden den erkannten Text.",
+    inputPlaceholder: "Ihre Frage zur Impfung",
+    sendButton: "Senden",
+    exampleQuestion: "Ich bin 65. Kann ich mich gegen Gürtelrose impfen lassen?",
+    requestFailed: "Tess konnte keine Antwort abrufen. Bitte versuchen Sie es erneut.",
+    loadingAnswer: "Ihre Antwort wird vorbereitet …",
+    reviewRequired:
+      "Bestätigen Sie vor dem Senden den Text jedes Anhangs oder entfernen Sie den Anhang.",
+    retry: "Erneut versuchen",
+    speakerLabels: "Sprecherzuordnung",
     steerButton: "Aktiven Lauf steuern",
     steeredBadge: "Sitzung live umgelenkt",
     tracesHeader: "Live-Agenten- & Regelwerk-Traces",

@@ -8,14 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { runDeterministicChatTurn } from "@/application/chatOrchestrator";
-import type {
-  AgentTraceStep,
-  ChatTurnMessage,
-  DiarizedSegment,
-  GenUiWidget,
-} from "@/application/chatTypes";
 import { matchActiveTrigger } from "@/application/triggerCatalog";
+import { BookletImageReview } from "@/components/features/booklet/BookletImageReview";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
@@ -24,7 +18,6 @@ import {
   BoltSteerIcon,
   CoPilotChatIcon,
 } from "@/components/ui/icons";
-import type { PatientIntake } from "@/domain/types";
 import { useTessSession } from "@/hooks/useTessSession";
 import {
   connectRealtimeGateway,
@@ -33,6 +26,7 @@ import {
 } from "@/infrastructure/realtimeWsClient";
 import { ChatMessageFeed, TriggerListboxPopover } from "./ChatMessageFeed";
 import styles from "./GenUiChatStyles.module.css";
+import { useQuestionTurns } from "./useQuestionTurns";
 import { VoiceDiarizationBar } from "./VoiceDiarizationBar";
 
 const QUICK_PROMPTS = [
@@ -44,35 +38,13 @@ const QUICK_PROMPTS = [
 ] as const;
 
 export function GenUiVoiceChatView() {
-  const { locale, dict, intake, replaceIntake, wipeRamSession } =
-    useTessSession();
+  const { dict, hasUnreviewedScans } = useTessSession();
   const [wsState, setWsState] = useState<WsConnectionState>("local_duplex");
   const [input, setInput] = useState("");
   const [triggerIndex, setTriggerIndex] = useState(0);
-  const [streamingPrompt, setStreamingPrompt] = useState<string | null>(null);
   const wsRef = useRef<RealtimeWsHandle | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-
-  const initialSeed = useMemo<readonly ChatTurnMessage[]>(() => {
-    const seed = runDeterministicChatTurn({
-      prompt: "@B1 $ZH /calc Evaluate counter status",
-      currentIntake: intake,
-      locale,
-    });
-    return [
-      {
-        id: "seed-assistant",
-        role: "assistant",
-        createdAtIso: "2026-12-05T09:00:00.000Z",
-        text: seed.text,
-        traces: seed.traces,
-        widgets: seed.widgets,
-      },
-    ];
-  }, [intake, locale]);
-
-  const [messages, setMessages] =
-    useState<readonly ChatTurnMessage[]>(initialSeed);
+  const { messages, pendingPrompt, failedPrompt, executePrompt } =
+    useQuestionTurns(wsRef);
 
   useEffect(() => {
     const handle = connectRealtimeGateway({
@@ -92,95 +64,11 @@ export function GenUiVoiceChatView() {
     setTriggerIndex(0);
   };
 
-  const executePrompt = async (
-    rawPrompt: string,
-    diarizedSegments?: readonly DiarizedSegment[],
-    speakOut = false,
-  ) => {
-    const trimmed = rawPrompt.trim();
-    if (!trimmed) return;
-
-    const steeredFrom = streamingPrompt ?? undefined;
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setStreamingPrompt(trimmed);
-
-    wsRef.current?.sendSteerOrPrompt({
-      type: steeredFrom ? "session.steer" : "session.prompt",
-      prompt: trimmed,
-      canton: intake.canton,
-      locale,
-    });
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `usr-${Date.now()}`,
-        role: "user",
-        createdAtIso: new Date().toISOString(),
-        text: trimmed,
-        steeredFromPrompt: steeredFrom,
-        diarizedSegments,
-      },
-    ]);
-    setInput("");
-
-    try {
-      const [res] = await Promise.all([
-        fetch("/api/chat/run", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            prompt: trimmed,
-            currentIntake: intake,
-            locale,
-            steeredFrom,
-          }),
-        }),
-        new Promise((resolve) => window.setTimeout(resolve, 420)),
-      ]);
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        text: string;
-        traces: readonly AgentTraceStep[];
-        widgets: readonly GenUiWidget[];
-        updatedIntake: PatientIntake;
-        wipedSession: boolean;
-      };
-      if (data.wipedSession) wipeRamSession();
-      else replaceIntake(data.updatedIntake);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `ast-${Date.now()}`,
-          role: "assistant",
-          createdAtIso: new Date().toISOString(),
-          text: data.text,
-          steeredFromPrompt: steeredFrom,
-          traces: data.traces,
-          widgets: data.widgets,
-        },
-      ]);
-
-      if (speakOut && "speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(data.text);
-        utter.lang = locale;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-      }
-    } catch {
-      // Aborted by mid-stream steering
-    } finally {
-      if (abortRef.current === controller) setStreamingPrompt(null);
-    }
-  };
-
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (hasUnreviewedScans || !input.trim()) return;
     void executePrompt(input);
+    setInput("");
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -206,6 +94,7 @@ export function GenUiVoiceChatView() {
   return (
     <div className={styles.chatLayout}>
       <VoiceDiarizationBar
+        blocked={hasUnreviewedScans}
         onVoiceTurnReady={(p, segs, speak) =>
           void executePrompt(p, segs, speak)
         }
@@ -217,22 +106,19 @@ export function GenUiVoiceChatView() {
         medallion={<CoPilotChatIcon size="md" />}
         highlight
         headerAction={
-          <StatusBadge
-            tone={wsState === "live_ws" ? "success" : "mint"}
-            mono
-            tooltip="Bidirectional WebSocket /v1/ws/realtime + /api/chat/run status"
-          >
-            {wsState === "live_ws" ? "WS LIVE" : "DUPLEX READY"}
-          </StatusBadge>
+          wsState === "live_ws" && (
+            <StatusBadge tone="success">WS LIVE</StatusBadge>
+          )
         }
       >
         <div className={styles.quickTriggers}>
           <span className={styles.triggerHint}>{dict.chat.triggerHint}</span>
-          {QUICK_PROMPTS.map((qp) => (
+          {[dict.chat.exampleQuestion, ...QUICK_PROMPTS].map((qp) => (
             <GlassButton
               key={qp}
               size="sm"
               variant="secondary"
+              disabled={hasUnreviewedScans}
               onClick={() => void executePrompt(qp)}
             >
               {qp}
@@ -240,9 +126,24 @@ export function GenUiVoiceChatView() {
           ))}
         </div>
 
+        <BookletImageReview />
         <ChatMessageFeed messages={messages} />
+        {pendingPrompt && <p role="status">{dict.chat.loadingAnswer}</p>}
+        {failedPrompt && (
+          <div role="alert" className={styles.requestError}>
+            <span>{dict.chat.requestFailed}</span>
+            <GlassButton
+              size="sm"
+              disabled={hasUnreviewedScans}
+              onClick={() => void executePrompt(failedPrompt)}
+            >
+              {dict.chat.retry}
+            </GlassButton>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className={styles.composerWrap}>
+          {hasUnreviewedScans && <p role="status">{dict.chat.reviewRequired}</p>}
           {triggerMatch && (
             <TriggerListboxPopover
               triggerMatch={triggerMatch}
@@ -254,6 +155,8 @@ export function GenUiVoiceChatView() {
           <div className={styles.inputBar}>
             <input
               type="text"
+              aria-label={dict.chat.inputPlaceholder}
+              maxLength={4000}
               value={input}
               onChange={(e) => {
                 setInput(e.target.value);
@@ -267,13 +170,9 @@ export function GenUiVoiceChatView() {
               type="submit"
               variant="primary"
               size="md"
-              tooltip={
-                streamingPrompt
-                  ? "Steer the active streaming session immediately in context"
-                  : "Execute deterministic tools + GenUI response"
-              }
+              disabled={hasUnreviewedScans || !input.trim()}
             >
-              {streamingPrompt ? (
+              {pendingPrompt ? (
                 <>
                   <BoltSteerIcon size="sm" active />
                   <span>{dict.chat.steerButton}</span>

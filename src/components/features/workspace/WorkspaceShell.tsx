@@ -5,16 +5,22 @@ import { BookletReaderView } from "@/components/features/booklet/BookletReaderVi
 import { RuleCanvasGovernanceView } from "@/components/features/canvas/RuleCanvasGovernanceView";
 import { GenUiVoiceChatView } from "@/components/features/chat/GenUiVoiceChatView";
 import { CounterAssistantView } from "@/components/features/counter/CounterAssistantView";
-import { PatientExplainerView } from "@/components/features/patient/PatientExplainerView";
+import { PatientPassportView } from "@/components/features/patient/PatientPassportView";
 import {
   CapsuleDock,
   type WorkspaceTabId,
 } from "@/components/ui/navigation/CapsuleDock";
 import { TopUtilityBar } from "@/components/ui/navigation/TopUtilityBar";
+import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./WorkspaceShellStyles.module.css";
 
-export function WorkspaceShell() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("counter");
+export function WorkspaceShell({
+  initialTab,
+}: {
+  readonly initialTab: WorkspaceTabId;
+}) {
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>(initialTab);
+  const { sessionRevision } = useTessSession();
 
   return (
     <div className={styles.shell}>
@@ -23,10 +29,19 @@ export function WorkspaceShell() {
       <main className={styles.mainContent}>
         {activeTab === "counter" && <CounterAssistantView />}
         {activeTab === "booklet" && (
-          <BookletReaderView onJumpToCounter={() => setActiveTab("counter")} />
+          <BookletReaderView
+            onJumpToCounter={() => setActiveTab("counter")}
+            onJumpToChat={() => setActiveTab("chat")}
+          />
         )}
-        {activeTab === "patient" && <PatientExplainerView />}
-        {activeTab === "chat" && <GenUiVoiceChatView />}
+        {activeTab === "patient" && (
+          <PatientPassportView
+            key={sessionRevision}
+            onOpenBooklet={() => setActiveTab("booklet")}
+            onOpenChat={() => setActiveTab("chat")}
+          />
+        )}
+        {activeTab === "chat" && <GenUiVoiceChatView key={sessionRevision} />}
         {activeTab === "canvas" && <RuleCanvasGovernanceView />}
       </main>
 

@@ -43,8 +43,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     locale,
   });
 
-  return NextResponse.json(diarization, {
-    status: 200,
-    headers: { "Cache-Control": "no-store" },
-  });
+  return NextResponse.json(
+    {
+      usedUpstreamService: diarization.usedUpstreamService,
+      segments: diarization.segments,
+    },
+    { status: 200, headers: { "Cache-Control": "no-store" } },
+  );
 }

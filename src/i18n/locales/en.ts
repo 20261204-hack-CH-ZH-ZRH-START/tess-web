@@ -4,8 +4,7 @@ export const EN_DICTIONARY: UiDictionary = {
   locale: "en",
   localeLabel: "EN",
   brandTitle: "Tess — The Trusted Vaccine Navigator",
-  brandTagline:
-    "Bioluminescent Swiss Clinical Decision Support · Zero PII Retention",
+  brandTagline: "Vaccination guidance for Swiss pharmacies",
   demoPharmacistBadge:
     "Dr. sc. ETH Elena Vogt · Apotheke am Paradeplatz · Fictional Sandbox",
   oneClickDemoLogin: "1-Click Login with Demo Pharmacist Account",
@@ -18,7 +17,7 @@ export const EN_DICTIONARY: UiDictionary = {
   kpiCounterSpeed: "<30s Counter Verdict",
   kpiCantons: "26 Cantons · 208 T01 Rules",
   kpiCoreVaccines: "8 Core + 6 Bonus Vaccines",
-  kpiZeroPii: "100% RAM-Only · Zero PII",
+  kpiZeroPii: "Patient records in persistent browser storage",
   loginTitle: "Pharmacist Counter Authentication",
   loginSubtitle:
     "Sign in with FPH Vaccination Certificate credentials or launch the zero-typing fictional sandbox session.",
@@ -43,10 +42,10 @@ export const EN_DICTIONARY: UiDictionary = {
     klvClock: "KLV: 01.01.2027",
     themeDark: "Dark Mode (Obsidian)",
     themeLight: "Light Mode (Porcelain)",
-    wipeRam: "Wipe RAM Session",
+    wipeRam: "Clear this session",
     wipeRamTooltip:
-      "Zero-retention privacy wipe: clears all active patient inputs and booklet rows from memory",
-    wipedBanner: "RAM session wiped — zero patient data retained.",
+      "Clear patient data from this browser session. The cloud provider manages its own retention.",
+    wipedBanner: "Patient data cleared from this browser session.",
   },
   vaccines: {
     influenza: "Influenza (Seasonal)",
@@ -134,7 +133,7 @@ export const EN_DICTIONARY: UiDictionary = {
       "Select fictional booklets B1–B5 or scan/upload a photo. Every edit recalculates all 3 axes deterministically in <50ms.",
     uploadLabel: "Upload or Capture Booklet Photo",
     uploadHint:
-      "JPEG/PNG · Processed in ephemeral RAM via Gemini Vision + deterministic validator",
+      "Upload an image for cloud text recognition, then check the text against the original.",
     analyzingScan:
       "Extracting handwritten dates, vaccine lots, and confidence regions...",
     relayTitle: "Booklet Relay — Human-in-the-Loop Ambiguity Resolver",
@@ -154,7 +153,7 @@ export const EN_DICTIONARY: UiDictionary = {
       "Brand-neutral summary of due vaccinations, expected common reactions (BAG D01), next steps, and scannable QR handout.",
     qrTitle: "Take-Home Mobile QR Summary",
     qrCaption:
-      "Scan with phone camera — zero server storage, encoded directly in SVG.",
+      "Scan with your phone. The summary is encoded directly in this QR code.",
     printButton: "Print / Save PDF Handout",
     dueNowSection: "Recommended Next Vaccinations",
     upToDateSection: "Documented & Currently Up to Date",
@@ -166,11 +165,18 @@ export const EN_DICTIONARY: UiDictionary = {
       "Informational pharmacy counseling summary — not a medical diagnosis. Fictional training sandbox.",
   },
   chat: {
-    title: "Generative UI Clinical Co-Pilot & Nemotron-3 Voice",
+    title: "Vaccine questions",
     subtitle:
-      "Type @ (booklets/docs), / (commands), or $ (vaccines/cantons). Every answer renders cited GenUI cards + live tool traces.",
-    inputPlaceholder: "Ask Tess or type @B2, /evaluate, $zoster, $NE...",
-    sendButton: "Run Grounded Turn",
+      "Ask about a vaccine. If you attach a booklet, review its text before sending your question.",
+    inputPlaceholder: "Type your vaccine question",
+    sendButton: "Send",
+    exampleQuestion: "I’m 65. Can I get the shingles vaccine?",
+    requestFailed: "Tess couldn’t get an answer. Please try again.",
+    loadingAnswer: "Preparing your answer…",
+    reviewRequired:
+      "Confirm the text of each attachment or remove it before sending.",
+    retry: "Try again",
+    speakerLabels: "Speaker labels",
     steerButton: "Steer Active Stream",
     steeredBadge: "Session Steered Live",
     tracesHeader: "Inline Agent & Rule Engine Traces",
