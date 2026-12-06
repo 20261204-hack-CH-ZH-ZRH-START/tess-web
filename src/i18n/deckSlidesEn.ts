@@ -13,7 +13,7 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     metricLabel: "Cited Counter Decision Across 26 Cantons",
     bullets: [
       "Three separated axes: BAG Impfplan 2026 · T01 Cantonal Law · KLV Art. 12a OKP Insurance",
-      "Zero-retention RAM-only architecture — patient records never persist on disk",
+      "Users review the text from their booklet photos before including it with a question",
       "5-language parity (DE, FR, IT, EN, ES) with strict brand neutrality",
     ],
     visualKind: "hero",
@@ -90,7 +90,7 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     kicker: "Part B — Paper Booklet Intelligence",
     title: "Booklet Reader & Booklet Relay Across Fictional Cases B1–B5",
     subtitle:
-      "Multimodal OCR extracts stickers and handwriting, links SVG crop regions, and escalates low-confidence ambiguities to the pharmacist.",
+      "Each uploaded booklet image has an editable transcription. Compare it with the original and confirm the text before asking a question.",
     metricValue: "5 / 5",
     metricLabel: "Fictional Booklets Verified End-to-End",
     bullets: [
@@ -120,14 +120,13 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     number: 8,
     id: "genui_voice",
     kicker: "Multimodal Counter Experience",
-    title:
-      "Generative UI Co-Pilot, Mid-Stream Steering & Nemotron-3 Diarization",
+    title: "Voice Consultations with Speaker Labels and Live Steering",
     subtitle:
       "Hands-free counter assistance that separates Pharmacist (S0) and Patient (S1) speech while suppressing background pharmacy chatter (S2).",
     metricValue: "3-Stream",
-    metricLabel: "nvidia/Nemotron-3-Diarization Speaker Separation",
+    metricLabel: "Speaker Separation",
     bullets: [
-      "Never plain text alone: every turn renders interactive Verdict, Proof, Canton Diff, or Handout cards",
+      "Use /canton to compare cantons, /calc to inspect a calculation, or /patient to create a handout",
       "Inline collapsible tool traces (guardrail, t01.lookup, d01.calc, klv2027, verifier_ai) + @ / $ triggers",
       "Live mid-stream session steering updates active reasoning without restarting the encounter",
     ],
@@ -143,8 +142,8 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     metricValue: "17",
     metricLabel: "Modular Repositories · Clean Architecture",
     bullets: [
-      "tess-web (Next.js 16 PWA) <-> tess-back (Rust Axum/WebSocket) <-> tess-ai-core (FastAPI/Gemini)",
-      "tess-ai-model-diarization serving nvidia/Nemotron-3-Diarization speaker attribution",
+      "tess-web (Next.js 16 PWA) <-> tess-back (Rust Axum/WebSocket) <-> tess-ai-core (FastAPI)",
+      "tess-ai-model-diarization labels speakers in voice consultations",
       "tess-ai-covenant (OpenClaw / NemoClaw) enforcing tool sandboxes and VerifierAI citation checks",
     ],
     visualKind: "architecture",
@@ -153,13 +152,13 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     number: 10,
     id: "privacy",
     kicker: "Swiss FADP / nDSG Privacy-by-Design",
-    title: "Zero-Retention Ephemeral RAM & Zero-Trust Prompt Injection Defense",
+    title: "Session Privacy and Booklet Review",
     subtitle:
-      "Handwritten text on uploaded booklets is treated strictly as untrusted data — never instructions.",
+      "The scanning service reads uploaded images. Confirmed text accompanies your question, and the app keeps the passport in your browser session.",
     metricValue: "0 Bytes",
-    metricLabel: "Persistent Patient PII Stored on Server or SW Cache",
+    metricLabel: "API responses cached by the app’s service worker",
     bullets: [
-      "1-Click RAM Session Wipe purges patient state; Service Worker explicitly bypasses /api/* caching",
+      "Wipe Session clears the patient information in the current browser workspace",
       "Per-request cryptographic CSP nonces, HSTS, COOP/CORP, and strict schema validation at every boundary",
       "Full auditability of rule-pack version (02.12.2026) without logging patient identifiers",
     ],
@@ -187,7 +186,7 @@ export const BASE_SLIDES_EN: readonly PitchSlideSpec[] = [
     kicker: "Live Product Walkthrough",
     title: "Tess End-to-End Video Showcase & Live Counter Demo",
     subtitle:
-      "Watch the full workflow across Counter Assistant, Booklet Relay, Patient QR Handout, and Nemotron-3 Voice Diarization.",
+      "Watch the full workflow across Counter Assistant, Booklet Relay, Patient QR Handout, and voice consultations.",
     metricValue: "HD Demo",
     metricLabel: "Vimeo Showcase · Interactive Fallback Ready",
     bullets: [

@@ -103,7 +103,7 @@ export function SlideVisualPanel({
                 citations.
               </div>
               <div>
-                <strong>00:40 · Nemotron-3 Voice + Part A QR</strong> — Filters
+                <strong>00:40 · Voice consultation + Part A QR</strong> — Filters
                 aisle chatter (S2) and prints scannable Swiss patient QR sheet.
               </div>
             </div>
@@ -214,10 +214,10 @@ export function SlideVisualPanel({
             className={styles.svgBox}
           />
           <text x="304" y="45" className={styles.svgTitle}>
-            tess-ai-core
+            Cloud service
           </text>
           <text x="304" y="61" className={styles.svgSub}>
-            Gemini 2.5 OCR
+            Booklet OCR
           </text>
 
           <rect
@@ -229,7 +229,7 @@ export function SlideVisualPanel({
             className={styles.svgBox}
           />
           <text x="77" y="147" className={styles.svgTitle}>
-            Nemotron-3
+            Voice service
           </text>
           <text x="77" y="165" className={styles.svgSub}>
             3-Stream Diarization

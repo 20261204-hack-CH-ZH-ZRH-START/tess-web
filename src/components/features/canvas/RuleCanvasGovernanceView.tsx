@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { AgentTraceStep } from "@/application/chatTypes";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { RadialGauge } from "@/components/ui/data-display/RadialGauge";
@@ -31,9 +32,9 @@ const DAG_NODES: readonly DagNodeSpec[] = [
     x: 40,
     y: 80,
     title: "1. Booklet OCR & Relay",
-    repo: "tess-ai-core · Gemini 2.5",
+    repo: "Booklet text recognition",
     detail:
-      "Extracts stickers & handwritten dates strictly as untrusted JSON data; flags <80% confidence rows for Booklet Relay.",
+      "Reads vaccine labels and handwritten dates from the booklet. The user checks the extracted text against the image.",
   },
   {
     id: "t01",
@@ -69,7 +70,7 @@ const DAG_NODES: readonly DagNodeSpec[] = [
     title: "5. OpenClaw VerifierAI",
     repo: "tess-ai-covenant · NemoClaw",
     detail:
-      "Audits citations, brand neutrality, zero-PII RAM retention, and triggers 'I don't know' + L01–L04 on out-of-scope queries.",
+      "Checks citations and brand neutrality and identifies official sources for questions outside the rule pack.",
   },
 ];
 
@@ -85,9 +86,7 @@ const LATENCY_POINTS = [
 export function RuleCanvasGovernanceView() {
   const { dict, intake, evaluation } = useTessSession();
   const [selectedNodeId, setSelectedNodeId] = useState("t01");
-  const [auditStamp, setAuditStamp] = useState(
-    "Verified · 05.12.2026 · 0 violations",
-  );
+  const [auditStamp, setAuditStamp] = useState("Audit has not run this session.");
 
   const selectedNode =
     DAG_NODES.find((n) => n.id === selectedNodeId) ??
@@ -106,13 +105,21 @@ export function RuleCanvasGovernanceView() {
           locale: "en",
         }),
       });
-      if (res.ok) {
+      if (!res.ok) {
+        setAuditStamp("Audit unavailable. Try again.");
+        return;
+      }
+      const result: { traces?: readonly AgentTraceStep[] } = await res.json();
+      const trace = result.traces?.find((step) => step.toolName === "verifier_ai.audit");
+      if (trace && JSON.parse(trace.outputJson)?.verified === true) {
         setAuditStamp(
-          `PASS · ${intake.canton} (${evaluation.pharmacyActionCount} Pharmacy / ${evaluation.doctorReferralCount} Doctor) · 0 PII bytes`,
+          `Audit completed · ${intake.canton} (${evaluation.pharmacyActionCount} Pharmacy / ${evaluation.doctorReferralCount} Doctor)`,
         );
+      } else {
+        setAuditStamp("Verification was not confirmed.");
       }
     } catch {
-      setAuditStamp("PASS · Standalone Deterministic Verifier Active");
+      setAuditStamp("Audit unavailable. Try again.");
     }
   };
 
@@ -240,10 +247,11 @@ export function RuleCanvasGovernanceView() {
         >
           <div className={styles.govGrid}>
             <div className={styles.govItem}>
-              <StatusBadge tone="success">Zero-Retention RAM</StatusBadge>
+              <StatusBadge tone="success">Session data</StatusBadge>
               <p>
-                Patient intake & booklet scans stay in ephemeral session memory;
-                <code>/sw.js</code> never caches <code>/api/*</code>.
+                Uploading sends the image to the scanning service. You review
+                the text before sharing it with a question. The app keeps your
+                passport in the browser session.
               </p>
             </div>
             <div className={styles.govItem}>

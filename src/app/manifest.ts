@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Tess — The Trusted Vaccine Navigator",
     short_name: "Tess",
     description:
-      "Swiss pharmacy vaccination decision support: 26 cantons, BAG Impfplan 2026, KLV Art. 12a 2027, Booklet Relay, and Nemotron-3 voice diarization.",
+      "Swiss vaccination guidance, booklet review, and a patient passport for vaccinations, visits, and explanations.",
     start_url: "/",
     display: "standalone",
     background_color: "#050808",

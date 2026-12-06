@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Tess — The Trusted Vaccine Navigator | Swiss Pharmacy 2027",
   description:
-    "Under-30-second Swiss pharmacy vaccination co-pilot uniting deterministic BAG Impfplan 2026 math, 26 cantonal T01 rules, KLV Art. 12a 2027, Booklet Relay, and Nemotron-3 voice diarization.",
+    "Review a vaccination booklet, ask a question about Swiss vaccination guidance, or open your patient passport to see vaccinations, visits, and explanations.",
   applicationName: "Tess Vaccine Navigator",
   manifest: "/manifest.webmanifest",
   icons: {

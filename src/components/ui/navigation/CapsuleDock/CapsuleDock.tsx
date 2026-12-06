@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { useTessSession } from "@/hooks/useTessSession";
+import { getPatientPassportCopy } from "@/i18n/patientPassportCopy";
 import styles from "./CapsuleDockStyles.module.css";
 
 export type WorkspaceTabId =
@@ -26,7 +27,8 @@ export interface CapsuleDockProps {
 }
 
 export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
-  const { dict } = useTessSession();
+  const { dict, locale } = useTessSession();
+  const passport = getPatientPassportCopy(locale);
 
   const leftTabs: ReadonlyArray<{
     readonly id: WorkspaceTabId;
@@ -44,13 +46,13 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
       id: "booklet",
       icon: <BookletScanIcon size="sm" active={activeTab === "booklet"} />,
       label: dict.nav.booklet,
-      tip: "Part B Vaccination Booklet Reader & Booklet Relay (B1–B5 scans)",
+      tip: dict.booklet.uploadHint,
     },
     {
       id: "patient",
       icon: <PatientHandoutIcon size="sm" active={activeTab === "patient"} />,
-      label: dict.nav.patient,
-      tip: "Part A Brand-Neutral Patient Handout & Scannable QR Code",
+      label: passport.title,
+      tip: passport.openPassport,
     },
   ];
 
@@ -64,7 +66,7 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
       id: "chat",
       icon: <CoPilotChatIcon size="sm" active={activeTab === "chat"} />,
       label: dict.nav.chat,
-      tip: "Generative UI Co-Pilot + Live Traces + Nemotron-3 Voice Diarization",
+      tip: dict.chat.title,
     },
     {
       id: "canvas",
@@ -97,12 +99,12 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
           </Tooltip>
         ))}
 
-        <Tooltip content="Jump to Live GenUI & Nemotron-3 Voice Co-Pilot">
+        <Tooltip content={dict.chat.title}>
           <button
             type="button"
             onClick={() => onSelectTab("chat")}
             className={styles.centerOrb}
-            aria-label="Activate Tess AI Orb"
+            aria-label={dict.chat.title}
           >
             <OrbSparklesIcon size="md" active={activeTab === "chat"} />
           </button>

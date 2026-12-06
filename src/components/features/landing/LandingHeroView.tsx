@@ -12,10 +12,12 @@ import {
   BookletScanIcon,
   DeckSlidesIcon,
   OrbSparklesIcon,
+  PatientHandoutIcon,
 } from "@/components/ui/icons";
 import { TopUtilityBar } from "@/components/ui/navigation/TopUtilityBar";
 import { ALL_BOOKLET_PRESETS, type BookletId } from "@/domain/bookletPresets";
 import { useTessSession } from "@/hooks/useTessSession";
+import { getPatientPassportCopy } from "@/i18n/patientPassportCopy";
 import styles from "./LandingHeroStyles.module.css";
 
 const TELEMETRY_POINTS = [
@@ -29,7 +31,8 @@ const TELEMETRY_POINTS = [
 
 export function LandingHeroView() {
   const router = useRouter();
-  const { dict, loginDemoPharmacist, loadBookletPreset } = useTessSession();
+  const { dict, locale, loginDemoPharmacist, loadBookletPreset } = useTessSession();
+  const passport = getPatientPassportCopy(locale);
 
   const handleInstantDemo = (bookletId?: BookletId) => {
     loginDemoPharmacist();
@@ -56,9 +59,9 @@ export function LandingHeroView() {
               <StatusBadge
                 tone="info"
                 mono
-                tooltip="nvidia/Nemotron-3-Diarization separates Pharmacist, Patient, and Counter Interference"
+                tooltip={dict.chat.speakerLabels}
               >
-                nvidia/Nemotron-3-Diarization
+                {dict.chat.speakerLabels}
               </StatusBadge>
             </div>
 
@@ -79,6 +82,11 @@ export function LandingHeroView() {
               <Link href="/login" className={styles.secondaryLinkBtn}>
                 <span>{dict.openWorkspaceCta}</span>
                 <ArrowRightIcon size="sm" />
+              </Link>
+
+              <Link href="/workspace?tab=passport" className={styles.secondaryLinkBtn}>
+                <PatientHandoutIcon size="sm" />
+                <span>{passport.title}</span>
               </Link>
 
               <Link
@@ -157,7 +165,7 @@ export function LandingHeroView() {
 
             <GlassCard
               title="1-Click Fictional Booklet Sandbox (B1–B5)"
-              subtitle="Launch straight into the workspace with a verified scan"
+              subtitle="Open a sample record in the counter workspace"
               medallion={<BookletScanIcon size="md" />}
             >
               <div className={styles.bookletGrid}>

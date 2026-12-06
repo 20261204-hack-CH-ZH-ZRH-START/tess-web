@@ -69,8 +69,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Multimodale Offizin-Interaktion",
-      title:
-        "Generative-UI Co-Pilot, Live-Steering & Nemotron-3 Sprecher-Diarisierung",
+      title: "Sprachberatung mit Sprecherzuordnung und Live-Steuerung",
     },
     {
       kicker: "Cloud-Native Clean Architecture",
@@ -79,8 +78,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Schweizer DSG Privacy-by-Design",
-      title:
-        "Zero-Retention RAM-Sitzung & Zero-Trust Schutz gegen Prompt-Injection",
+      title: "Sitzungsdaten und Prüfung des Impfausweises",
     },
     {
       kicker: "Rollout ab Januar 2027",
@@ -127,8 +125,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Expérience Multimodale",
-      title:
-        "Copilote GenUI, Pilotage Temps Réel & Diarisation Vocale Nemotron-3",
+      title: "Consultation vocale avec repérage des interlocuteurs et guidage en direct",
     },
     {
       kicker: "Architecture Propre Cloud-Native",
@@ -137,7 +134,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "nLPD Privacy-by-Design",
-      title: "Mémoire RAM Zéro-Rétention & Défense Zero-Trust Prompt Injection",
+      title: "Données de session et vérification du carnet",
     },
     {
       kicker: "Déploiement dès Janvier 2027",
@@ -183,7 +180,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Interazione Multimodale",
-      title: "Copilota GenUI, Guida Live & Diarizzazione Vocale Nemotron-3",
+      title: "Consulenza vocale con identificazione degli interlocutori e guida in tempo reale",
     },
     {
       kicker: "Clean Architecture Cloud-Native",
@@ -192,7 +189,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "nLPD Privacy-by-Design",
-      title: "RAM Efimera Zero-Ritenzione & Difesa Zero-Trust Prompt Injection",
+      title: "Dati della sessione e verifica del libretto",
     },
     {
       kicker: "Lancio da Gennaio 2027",
@@ -237,7 +234,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Experiencia Multimodal",
-      title: "Copiloto GenUI, Redirección en Vivo y Diarización Nemotron-3",
+      title: "Consulta por voz con identificación de interlocutores y control en directo",
     },
     {
       kicker: "Arquitectura Limpia Cloud-Native",
@@ -246,7 +243,7 @@ const LOCALIZED_TITLES: Readonly<
     },
     {
       kicker: "Privacidad desde el Diseño",
-      title: "RAM Efímera Cero Retención y Defensa Zero-Trust contra Inyección",
+      title: "Datos de la sesión y revisión de la cartilla",
     },
     {
       kicker: "Despliegue Enero 2027",
