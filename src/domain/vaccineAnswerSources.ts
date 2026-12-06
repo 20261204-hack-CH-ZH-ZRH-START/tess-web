@@ -91,7 +91,18 @@ export const VACCINE_ANSWER_SOURCES: readonly VaccineAnswerSource[] = [
   },
 ];
 
+// An outbound directory link for people checking a town. It is kept outside
+// the vaccination catalog so it can never substantiate a clinical claim.
+export const MUNICIPALITY_DIRECTORY = {
+  kind: "official",
+  id: "ch-fso-municipalities",
+  title: "Office fédéral de la statistique · Répertoire officiel des communes",
+  url: "https://www.agvchapp.bfs.admin.ch/fr/communes/query",
+  excerpt: "",
+} as const;
+
 export function isOfficialEvidenceUrl(id: string, url: string): boolean {
+  if (id === MUNICIPALITY_DIRECTORY.id) return url === MUNICIPALITY_DIRECTORY.url;
   return VACCINE_ANSWER_SOURCES.some(
     (source) => source.id === id && source.url === url,
   );

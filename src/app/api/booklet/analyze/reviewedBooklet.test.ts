@@ -166,6 +166,57 @@ test("official citation links and excerpts are taken from the server source cata
   });
 });
 
+test("a selected canton is read from the control without a provider request, even with old history and scans", async () => {
+  await withProvider(() => completed("unused"), async (requests) => {
+    for (const selectedCanton of ["VD", "ZH", null, undefined]) {
+      const response = await ask(post({
+        prompt: "which canton im now", selectedCanton, previousQuestions: ["I live in Geneva."],
+        currentIntake: { canton: "GE" }, reviewedOcr: ["Canton de Fribourg"],
+      }));
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      const expected = selectedCanton === "VD" ? /Vaud \(VD\)/ : selectedCanton === "ZH" ? /Zürich \(ZH\)/ : /No canton selected/;
+      assert.match(result.text, expected);
+      assert.deepEqual(result.evidence, []);
+      assert.equal(result.workspaceOnly, true);
+    }
+    assert.equal(requests.length, 0);
+  });
+});
+
+test("a compound question keeps both the selected canton and the evidence for its other canton", async () => {
+  const prompt = "Which canton is selected, and can a pharmacy in Zürich give me a first shingles dose?";
+  const clinicalClaim = claim("clinical", "A Zürich pharmacist can assess the first dose.", ["zh-pharmacy-vaccination"]);
+  for (const claims of [[clinicalClaim], [claim("context", "selected_canton"), clinicalClaim]]) {
+    await withProvider(() => completedClaims(...claims), async (requests) => {
+      const result = await (await ask(post({ prompt, selectedCanton: "VD" }))).json();
+      assert.equal(requests.length, 1);
+      assert.equal(result.text, "The selected canton is Vaud (VD).\n\nA Zürich pharmacist can assess the first dose. [1]");
+      assert.equal(result.workspaceOnly, undefined);
+      assert.deepEqual(result.evidence.map((source: { id: string }) => source.id), ["zh-pharmacy-vaccination"]);
+    });
+  }
+  await withProvider(() => completedClaims(claim("context", "selected_canton")), async (requests) => {
+    const result = await (await ask(post({ prompt, selectedCanton: "VD" }))).json();
+    assert.equal(requests.length, 2);
+    assert.equal(result.answerStatus, "unverified");
+  });
+});
+
+test("a semantic settings paraphrase can display only the actual selector value with zero citations", async () => {
+  const prompt = "Remind me which canton the header currently shows.";
+  await withProvider(() => completedClaims(claim("context", "selected_canton")), async () => {
+    const result = await (await ask(post({ prompt, locale: "es", selectedCanton: "ZH" }))).json();
+    assert.equal(result.text, "El cantón seleccionado es Zürich (ZH).");
+    assert.equal(result.workspaceOnly, true);
+    assert.deepEqual(result.evidence, []);
+  });
+  await withProvider(() => completedClaims(claim("context", "selected_canton", ["ch-foph-shingles"])), async () => {
+    const result = await (await ask(post({ prompt, selectedCanton: "VD" }))).json();
+    assert.equal(result.answerStatus, "unverified");
+  });
+});
+
 test("each claim keeps its source number when a chat answer combines reviewed and official evidence", async () => {
   const source = VACCINE_ANSWER_SOURCES.find((entry) => entry.id === "ch-foph-shingles");
   assert.ok(source);

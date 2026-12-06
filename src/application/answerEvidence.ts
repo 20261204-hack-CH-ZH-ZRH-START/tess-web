@@ -1,6 +1,8 @@
-import type { VaccineAnswerSource } from "@/domain/vaccineAnswerSources";
-import type { Locale } from "@/domain/types";
+import { MUNICIPALITY_DIRECTORY, type VaccineAnswerSource } from "@/domain/vaccineAnswerSources";
+import type { CantonCode, Locale } from "@/domain/types";
+import { cantonContextText } from "@/i18n/cantonContext";
 import { CLARIFICATION_CODES, consultationClarification } from "@/i18n/consultationClarification";
+import { CANTON_INTENTS, type CantonIntent } from "./cantonQuestions";
 
 export type AnswerEvidence =
   | { kind: "official"; id: string; title: string; url: string; excerpt: string }
@@ -10,6 +12,14 @@ export interface VerifiedAnswer {
   text: string;
   evidence: AnswerEvidence[];
   answerStatus?: "unverified";
+  workspaceOnly?: true;
+}
+
+export function cantonContextAnswer(intent: CantonIntent, canton: CantonCode | null | undefined, locale: Locale): VerifiedAnswer {
+  const text = cantonContextText(intent, canton, locale);
+  return intent === "municipality_lookup" || intent === "device_location"
+    ? { text: `${text} [1]`, evidence: [MUNICIPALITY_DIRECTORY] }
+    : { text, evidence: [], workspaceOnly: true };
 }
 
 const plainObject = (value: unknown): value is Record<string, unknown> =>
@@ -31,11 +41,15 @@ export function verifyAnswerEvidence(
   redactPrivateName: (text: string) => string,
   locale: Locale,
   applicationHelp: boolean,
+  cantonContext?: { selected: CantonCode | null | undefined; requireSelection: boolean },
 ): VerifiedAnswer | undefined {
   if (!plainObject(value) || !Array.isArray(value.claims) || !value.claims.length || value.claims.length > 12) return;
   const evidence: AnswerEvidence[] = [];
   const paragraphs: string[] = [];
   const references = new Map<string, number>();
+  let renderedSelection = false;
+  let answeredRemainder = false;
+  let workspaceOnly = true;
 
   function numberFor(key: string, source: AnswerEvidence): number {
     const existing = references.get(key);
@@ -55,6 +69,24 @@ export function verifyAnswerEvidence(
     if (/https?:|www\.|\[\d+(?:\s*,\s*\d+)*\]|\]\(/i.test(claim.text)) return;
 
     let text = claim.text.trim();
+    const intent = claim.kind === "context" && CANTON_INTENTS.find((code) => code === text);
+    if (intent) {
+      if (!cantonContext || claim.sourceIds.length || claim.booklet.length) return;
+      if (intent === "selected_canton") {
+        if (!renderedSelection) paragraphs.push(cantonContextText(intent, cantonContext.selected, locale));
+        renderedSelection = true;
+      } else {
+        let paragraph = cantonContextText(intent, cantonContext.selected, locale);
+        if (intent === "device_location" || intent === "municipality_lookup") {
+          workspaceOnly = false;
+          paragraph += ` [${numberFor(`official:${MUNICIPALITY_DIRECTORY.id}`, MUNICIPALITY_DIRECTORY)}]`;
+        }
+        paragraphs.push(paragraph);
+        answeredRemainder = true;
+      }
+      continue;
+    }
+    workspaceOnly = false;
     if (claim.kind === "context" && !applicationHelp) {
       const code = CLARIFICATION_CODES.find((candidate) => candidate === text);
       if (!code || code === "evidence_unverified" || claim.booklet.length) return;
@@ -78,6 +110,11 @@ export function verifyAnswerEvidence(
     }
     const markers = numbers.size ? ` [${[...numbers].join(", ")}]` : "";
     paragraphs.push(redactPrivateName(text) + markers);
+    answeredRemainder = true;
   }
-  return { text: paragraphs.join("\n\n"), evidence };
+  if (cantonContext?.requireSelection) {
+    if (!answeredRemainder) return;
+    if (!renderedSelection) paragraphs.unshift(cantonContextText("selected_canton", cantonContext.selected, locale));
+  }
+  return { text: paragraphs.join("\n\n"), evidence, ...(workspaceOnly ? { workspaceOnly: true } : {}) };
 }
