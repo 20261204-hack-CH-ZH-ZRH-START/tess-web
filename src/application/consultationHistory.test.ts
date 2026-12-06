@@ -60,3 +60,25 @@ test("the six-question limit applies after removing obsolete questions", () => {
     "Question 9",
   ]);
 });
+
+test("selector lookups leave room for patient facts and mixed questions in follow-up history", () => {
+  const patientQuestions = [
+    ageQuestion,
+    "I live in Lausanne. Which canton is that?",
+    "Which canton is selected, and can I get a first dose at a pharmacy there?",
+    bookletQuestion,
+  ];
+  const lookups = Array<string>(7).fill("which canton im now");
+  const newestFirst = [...patientQuestions, ...lookups, "/canton which canton im now"]
+    .reverse()
+    .map((question) => ({ question, reviewedPageVersions: [] }));
+  assert.deepEqual(previousPatientQuestions(newestFirst, []), patientQuestions);
+});
+
+test("a server-identified settings answer stays out of the clinical history for any phrasing", () => {
+  const turns = [
+    { question: "Which choice is highlighted in the toolbar?", reviewedPageVersions: [], workspaceOnly: true },
+    { question: ageQuestion, reviewedPageVersions: [] },
+  ];
+  assert.deepEqual(previousPatientQuestions(turns, []), [ageQuestion]);
+});

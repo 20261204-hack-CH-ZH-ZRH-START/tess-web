@@ -14,6 +14,7 @@ interface TurnResponse {
   readonly kind: "answer" | "command";
   readonly text: string;
   readonly answerStatus?: VerifiedAnswer["answerStatus"];
+  readonly workspaceOnly?: boolean;
   readonly evidence?: readonly AnswerEvidence[];
   readonly traces: ChatTurnMessage["traces"];
   readonly widgets: ChatTurnMessage["widgets"];
@@ -178,7 +179,7 @@ export function useQuestionTurns(gateway: RefObject<RealtimeWsHandle | null>) {
       }
       const evidence = bindAnswerEvidence(data.evidence ?? [], bookletScans);
       if (data.kind === "answer") {
-        recordExplanation(prompt, data.text, evidence, reviewedPageVersions);
+        recordExplanation(prompt, data.text, evidence, reviewedPageVersions, data.workspaceOnly === true);
       }
       setMessages((previous) => [
         ...previous,

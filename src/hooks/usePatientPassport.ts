@@ -22,6 +22,7 @@ export interface PassportExplanation {
   readonly answer: string;
   readonly evidence: readonly SessionAnswerEvidence[];
   readonly reviewedPageVersions: readonly string[];
+  readonly workspaceOnly?: boolean;
   readonly createdAtIso: string;
 }
 
@@ -37,6 +38,7 @@ export interface PatientPassportState {
     answer: string,
     evidence?: readonly SessionAnswerEvidence[],
     reviewedPageVersions?: readonly string[],
+    workspaceOnly?: boolean,
   ) => void;
   readonly clearPassport: () => void;
 }
@@ -109,6 +111,7 @@ export function usePatientPassport(): PatientPassportState {
     answer: string,
     evidence: readonly SessionAnswerEvidence[] = [],
     reviewedPageVersions: readonly string[] = [],
+    workspaceOnly?: boolean,
   ) => {
     if (!question.trim() || !answer.trim()) return;
     const explanation = {
@@ -117,6 +120,7 @@ export function usePatientPassport(): PatientPassportState {
       answer,
       evidence,
       reviewedPageVersions,
+      workspaceOnly,
       createdAtIso: new Date().toISOString(),
     };
     setExplanations((previous) => [explanation, ...previous]);

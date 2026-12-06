@@ -123,15 +123,21 @@ export const ALL_TRIGGER_ITEMS: readonly TriggerItem[] = [
 const COUNTER_TOKENS = new Set(
   ALL_TRIGGER_ITEMS.map((item) => item.token.toLowerCase()),
 );
+const SAMPLE_BOOKLET_TOKENS = new Set(
+  ALL_BOOKLET_PRESETS.map(({ id }) => `@${id.toLowerCase()}`),
+);
 
 export function isCounterCommand(prompt: string): boolean {
   const tokens = prompt.trim().toLowerCase().split(/\s+/);
   if (tokens.includes("/wipe")) return tokens.length === 1;
-  for (const token of tokens) {
-    if (!COUNTER_TOKENS.has(token)) return false;
-    if (token.startsWith("/")) return true;
+  const firstProse = tokens.findIndex((token) => !COUNTER_TOKENS.has(token));
+  if (firstProse === -1) return true;
+  const prefix = tokens.slice(0, firstProse);
+  const command = prefix.find((token) => token.startsWith("/"));
+  if (command === "/canton") {
+    return prefix.some((token) => SAMPLE_BOOKLET_TOKENS.has(token));
   }
-  return true;
+  return command !== undefined;
 }
 
 export function matchActiveTrigger(
