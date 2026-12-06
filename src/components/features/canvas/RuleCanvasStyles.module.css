@@ -1,0 +1,143 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dotCanvas {
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  background-color: var(--bg-input);
+  background-image: radial-gradient(
+    var(--border-strong) 0.0625rem,
+    transparent 0.0625rem
+  );
+  background-size: 1.125rem 1.125rem;
+  border: 0.0625rem solid var(--border-subtle);
+  overflow-x: auto;
+}
+
+.dagSvg {
+  width: 100%;
+  min-width: 48rem;
+  height: 11.5rem;
+}
+
+.edgePath {
+  stroke: var(--accent-primary);
+  stroke-dasharray: 5 4;
+}
+
+.dagHitBtn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nodeRect {
+  fill: var(--bg-elevated);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.nodeRectActive {
+  fill: var(--bg-elevated-hover);
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+}
+
+.nodeTitle {
+  fill: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.nodeSub {
+  fill: var(--accent-primary);
+  font-family: var(--font-mono-stack);
+  font-size: 0.6rem;
+}
+
+.inspectorBar {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 0.0625rem solid var(--border-accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.inspectorText {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+}
+
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 58rem) {
+  .bottomGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.companionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.orbCore {
+  width: 6.25rem;
+  height: 6.25rem;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffffff,
+    var(--accent-primary) 52%,
+    var(--accent-deep)
+  );
+  box-shadow: var(--shadow-orb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbGlyph {
+  font-size: var(--text-2xl);
+  color: var(--text-on-accent);
+}
+
+.govGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.govItem {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 0.0625rem solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.govItem p {
+  margin: var(--space-2) 0 0;
+}
