@@ -3,6 +3,11 @@
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  CheckVerifiedIcon,
+  CounterCrossIcon,
+  HelpQuestionIcon,
+} from "@/components/ui/icons";
 import { getAllCantons } from "@/domain/t01Repository";
 import type { CantonCode, RedFlagGates } from "@/domain/types";
 import { useTessSession } from "@/hooks/useTessSession";
@@ -40,7 +45,7 @@ export function CounterIntakePanel() {
       <GlassCard
         title={dict.counter.intakeTitle}
         subtitle={`${evaluation.cantonMeta.code} · ${evaluation.cantonMeta.name} (${evaluation.cantonMeta.sourceDate})`}
-        medallion="⊕"
+        medallion={<CounterCrossIcon size="md" />}
       >
         <div className={styles.formGrid}>
           <label className={styles.field}>
@@ -128,8 +133,8 @@ export function CounterIntakePanel() {
                 onClick={() => toggleGate(gateKey)}
                 tooltip={`Art. 4a Abs. 1bis KLV / Clinical Gate: ${dict.gates[gateKey]}`}
               >
-                {active ? "✓ " : ""}
-                {dict.gates[gateKey]}
+                {active ? <CheckVerifiedIcon size="xs" active /> : null}
+                <span>{dict.gates[gateKey]}</span>
               </GlassButton>
             );
           })}
@@ -165,7 +170,7 @@ export function CounterIntakePanel() {
         <GlassCard
           title={dict.counter.followUpTitle}
           subtitle="Ranked by clinical & cantonal outcome impact"
-          medallion="?"
+          medallion={<HelpQuestionIcon size="md" />}
         >
           <div className={styles.followUpList}>
             {evaluation.topFollowUps.slice(0, 4).map((item) => {
@@ -183,7 +188,14 @@ export function CounterIntakePanel() {
                     variant={isSet ? "primary" : "secondary"}
                     onClick={() => toggleGate(item.gateKey)}
                   >
-                    {isSet ? "✓ Active" : "Toggle"}
+                    {isSet ? (
+                      <>
+                        <CheckVerifiedIcon size="xs" active />
+                        <span>Active</span>
+                      </>
+                    ) : (
+                      "Toggle"
+                    )}
                   </GlassButton>
                 </div>
               );

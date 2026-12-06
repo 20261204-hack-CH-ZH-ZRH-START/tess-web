@@ -5,6 +5,11 @@ import { type FormEvent, useState } from "react";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowRightIcon,
+  CounterCrossIcon,
+  OrbSparklesIcon,
+} from "@/components/ui/icons";
 import { TopUtilityBar } from "@/components/ui/navigation/TopUtilityBar";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./LoginCardStyles.module.css";
@@ -33,7 +38,7 @@ export function LoginCardView() {
         <GlassCard
           title={dict.loginTitle}
           subtitle={dict.loginSubtitle}
-          medallion="⊕"
+          medallion={<CounterCrossIcon size="md" />}
           highlight
           className={styles.cardWidth}
         >
@@ -51,7 +56,8 @@ export function LoginCardView() {
               onClick={handleInstantDemo}
               className={styles.fullBtn}
             >
-              ✦ {dict.oneClickDemoLogin}
+              <OrbSparklesIcon size="sm" />
+              <span>{dict.oneClickDemoLogin}</span>
             </GlassButton>
           </div>
 
@@ -88,7 +94,8 @@ export function LoginCardView() {
               size="md"
               className={styles.fullBtn}
             >
-              {dict.loginSubmit} →
+              <span>{dict.loginSubmit}</span>
+              <ArrowRightIcon size="sm" />
             </GlassButton>
           </form>
         </GlassCard>

@@ -3,6 +3,11 @@
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowUpRightIcon,
+  CloseCrossIcon,
+  SigmaCalcIcon,
+} from "@/components/ui/icons";
 import type { VaccineEvaluation } from "@/domain/types";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./CalculationProofStyles.module.css";
@@ -31,11 +36,12 @@ export function CalculationProofDrawer({
         <GlassCard
           title={`${dict.counter.showCalculation} — ${vaccineTitle}`}
           subtitle={`Eval: ${proof.evaluationDate} · Canton: ${intake.canton}`}
-          medallion="∑"
+          medallion={<SigmaCalcIcon size="md" />}
           highlight
           headerAction={
             <GlassButton size="sm" variant="secondary" onClick={onClose}>
-              ✕ {dict.counter.hideCalculation}
+              <CloseCrossIcon size="sm" />
+              <span>{dict.counter.hideCalculation}</span>
             </GlassButton>
           }
         >
@@ -112,7 +118,10 @@ export function CalculationProofDrawer({
                   rel="noopener noreferrer"
                   className={styles.extLink}
                 >
-                  [{lnk.id}] {lnk.title} ↗
+                  <span>
+                    [{lnk.id}] {lnk.title}
+                  </span>{" "}
+                  <ArrowUpRightIcon size="xs" />
                 </a>
               ))}
             </div>

@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  CheckVerifiedIcon,
+  DeckSlidesIcon,
+  MoonDarkIcon,
+  OrbSparklesIcon,
+  SunLightIcon,
+  WipeRamIcon,
+} from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { getAllCantons } from "@/domain/t01Repository";
 import type { CantonCode } from "@/domain/types";
@@ -38,7 +46,7 @@ export function TopUtilityBar({
         <div className={styles.brandCluster}>
           <Link href="/" className={styles.brandLink}>
             <span className={styles.orbLogo} aria-hidden="true">
-              ✦
+              <OrbSparklesIcon size="sm" />
             </span>
             <span className={styles.brandText}>
               <strong className={styles.brandName}>{dict.brandTitle}</strong>
@@ -114,12 +122,21 @@ export function TopUtilityBar({
               theme === "dark" ? dict.topBar.themeLight : dict.topBar.themeDark
             }
           >
-            {theme === "dark" ? "☀ " : "☾ "}
-            {theme === "dark" ? dict.topBar.themeLight : dict.topBar.themeDark}
+            {theme === "dark" ? (
+              <SunLightIcon size="sm" />
+            ) : (
+              <MoonDarkIcon size="sm" />
+            )}
+            <span>
+              {theme === "dark"
+                ? dict.topBar.themeLight
+                : dict.topBar.themeDark}
+            </span>
           </GlassButton>
 
           <Link href="/deck/202612060700" className={styles.deckLink}>
-            ▣ {dict.nav.deck}
+            <DeckSlidesIcon size="sm" />
+            <span>{dict.nav.deck}</span>
           </Link>
 
           {showWorkspaceControls && (
@@ -129,7 +146,8 @@ export function TopUtilityBar({
               onClick={wipeRamSession}
               tooltip={dict.topBar.wipeRamTooltip}
             >
-              ⌫ {dict.topBar.wipeRam}
+              <WipeRamIcon size="sm" />
+              <span>{dict.topBar.wipeRam}</span>
             </GlassButton>
           )}
         </div>
@@ -137,7 +155,8 @@ export function TopUtilityBar({
 
       {wipedBannerVisible && (
         <output className={styles.wipedBanner}>
-          ✓ {dict.topBar.wipedBanner}
+          <CheckVerifiedIcon size="sm" />
+          <span>{dict.topBar.wipedBanner}</span>
         </output>
       )}
     </header>

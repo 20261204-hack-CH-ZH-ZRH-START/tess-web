@@ -5,6 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  FullscreenExpandIcon,
+  MoonDarkIcon,
+  SunLightIcon,
+} from "@/components/ui/icons";
 import { useTessSession } from "@/hooks/useTessSession";
 import { SUPPORTED_LOCALES } from "@/i18n";
 import { getPitchSlides, type PitchSlideSpec } from "@/i18n/deckSlides";
@@ -68,7 +75,8 @@ export function PitchDeckViewer({ slug }: PitchDeckViewerProps) {
       <header className={styles.deckBar}>
         <div className={styles.barLeft}>
           <Link href="/workspace" className={styles.backLink}>
-            ← {dict.deckUi.backToWorkspace}
+            <ArrowLeftIcon size="sm" />
+            <span>{dict.deckUi.backToWorkspace}</span>
           </Link>
           <StatusBadge
             tone="mint"
@@ -93,8 +101,17 @@ export function PitchDeckViewer({ slug }: PitchDeckViewerProps) {
             ))}
           </div>
 
-          <GlassButton size="sm" variant="secondary" onClick={toggleTheme}>
-            {theme === "dark" ? "☀" : "☾"}
+          <GlassButton
+            size="sm"
+            variant="secondary"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            {theme === "dark" ? (
+              <SunLightIcon size="sm" />
+            ) : (
+              <MoonDarkIcon size="sm" />
+            )}
           </GlassButton>
 
           <GlassButton
@@ -103,10 +120,12 @@ export function PitchDeckViewer({ slug }: PitchDeckViewerProps) {
             onClick={() => void toggleFullscreen()}
             tooltip="Shortcut: press F"
           >
-            ⛶{" "}
-            {isFullscreen
-              ? dict.deckUi.fullscreenExit
-              : dict.deckUi.fullscreenEnter}
+            <FullscreenExpandIcon size="sm" />
+            <span>
+              {isFullscreen
+                ? dict.deckUi.fullscreenExit
+                : dict.deckUi.fullscreenEnter}
+            </span>
           </GlassButton>
         </div>
       </header>
@@ -136,7 +155,8 @@ export function PitchDeckViewer({ slug }: PitchDeckViewerProps) {
                   onClick={goPrev}
                   tooltip="Keyboard: ←"
                 >
-                  ← {dict.deckUi.prevSlide}
+                  <ArrowLeftIcon size="sm" />
+                  <span>{dict.deckUi.prevSlide}</span>
                 </GlassButton>
                 <GlassButton
                   variant="primary"
@@ -144,7 +164,8 @@ export function PitchDeckViewer({ slug }: PitchDeckViewerProps) {
                   onClick={goNext}
                   tooltip="Keyboard: →"
                 >
-                  {dict.deckUi.nextSlide} →
+                  <span>{dict.deckUi.nextSlide}</span>
+                  <ArrowRightIcon size="sm" />
                 </GlassButton>
               </div>
             </div>

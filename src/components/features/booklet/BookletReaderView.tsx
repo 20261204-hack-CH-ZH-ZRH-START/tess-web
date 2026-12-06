@@ -6,6 +6,11 @@ import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
 import {
+  BookletRelaySwapIcon,
+  BookletScanIcon,
+  CameraCaptureIcon,
+} from "@/components/ui/icons";
+import {
   ALL_BOOKLET_PRESETS,
   type BookletId,
   getBookletPreset,
@@ -110,8 +115,8 @@ export function BookletReaderView({ onJumpToCounter }: BookletReaderViewProps) {
             onChange={handleFileUpload}
             className={styles.hiddenFile}
           />
+          <CameraCaptureIcon size="sm" />
           <span>
-            📷{" "}
             {uploading ? dict.booklet.analyzingScan : dict.booklet.uploadLabel}
           </span>
         </label>
@@ -121,7 +126,7 @@ export function BookletReaderView({ onJumpToCounter }: BookletReaderViewProps) {
         <GlassCard
           title={`${currentPreset.id} — ${currentPreset.fullName}`}
           subtitle={`${currentPreset.address} · DOB ${currentPreset.birthDateDisplay} · ${dict.booklet.uploadHint}`}
-          medallion="⊞"
+          medallion={<BookletScanIcon size="md" />}
           headerAction={
             <StatusBadge
               tone="mint"
@@ -200,7 +205,7 @@ export function BookletReaderView({ onJumpToCounter }: BookletReaderViewProps) {
           <GlassCard
             title={dict.booklet.relayTitle}
             subtitle={dict.booklet.relaySubtitle}
-            medallion="⇄"
+            medallion={<BookletRelaySwapIcon size="md" />}
             highlight
           >
             <div className={styles.relayList}>

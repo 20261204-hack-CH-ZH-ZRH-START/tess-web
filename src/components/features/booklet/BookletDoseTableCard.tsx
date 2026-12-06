@@ -3,6 +3,11 @@
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowRightIcon,
+  CloseCrossIcon,
+  DoseEditPenIcon,
+} from "@/components/ui/icons";
 import type { BookletPreset } from "@/domain/bookletPresets";
 import type { VaccineId } from "@/domain/types";
 import { BONUS_VACCINE_IDS, CORE_VACCINE_IDS } from "@/domain/vaccineCatalog";
@@ -34,7 +39,7 @@ export function BookletDoseTableCard({
     <GlassCard
       title={dict.booklet.extractedTableTitle}
       subtitle={`${evaluation.pharmacyActionCount} pharmacy actionable · ${evaluation.doctorReferralCount} doctor referrals (<5ms sync)`}
-      medallion="✎"
+      medallion={<DoseEditPenIcon size="md" />}
       headerAction={
         <div className={styles.headerBtns}>
           <GlassButton
@@ -56,7 +61,8 @@ export function BookletDoseTableCard({
           </GlassButton>
           {onJumpToCounter && (
             <GlassButton size="sm" variant="primary" onClick={onJumpToCounter}>
-              {dict.booklet.syncToCounter} →
+              <span>{dict.booklet.syncToCounter}</span>
+              <ArrowRightIcon size="sm" />
             </GlassButton>
           )}
         </div>
@@ -140,7 +146,7 @@ export function BookletDoseTableCard({
                     onClick={() => removeDoseRow(dose.id)}
                     tooltip="Remove dose row"
                   >
-                    ✕
+                    <CloseCrossIcon size="xs" />
                   </GlassButton>
                 </td>
               </tr>

@@ -1,5 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
+import {
+  BookletScanIcon,
+  CoPilotChatIcon,
+  CounterCrossIcon,
+  OrbSparklesIcon,
+  PatientHandoutIcon,
+  RuleHexGraphIcon,
+} from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./CapsuleDockStyles.module.css";
@@ -21,25 +30,25 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
 
   const leftTabs: ReadonlyArray<{
     readonly id: WorkspaceTabId;
-    readonly icon: string;
+    readonly icon: ReactNode;
     readonly label: string;
     readonly tip: string;
   }> = [
     {
       id: "counter",
-      icon: "⊕",
+      icon: <CounterCrossIcon size="sm" active={activeTab === "counter"} />,
       label: dict.nav.counter,
       tip: "Core 3-Axis Swiss Counter Assistant (208 T01 rules + Show Calculation)",
     },
     {
       id: "booklet",
-      icon: "⊞",
+      icon: <BookletScanIcon size="sm" active={activeTab === "booklet"} />,
       label: dict.nav.booklet,
       tip: "Part B Vaccination Booklet Reader & Booklet Relay (B1–B5 scans)",
     },
     {
       id: "patient",
-      icon: "◈",
+      icon: <PatientHandoutIcon size="sm" active={activeTab === "patient"} />,
       label: dict.nav.patient,
       tip: "Part A Brand-Neutral Patient Handout & Scannable QR Code",
     },
@@ -47,19 +56,19 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
 
   const rightTabs: ReadonlyArray<{
     readonly id: WorkspaceTabId;
-    readonly icon: string;
+    readonly icon: ReactNode;
     readonly label: string;
     readonly tip: string;
   }> = [
     {
       id: "chat",
-      icon: "◉",
+      icon: <CoPilotChatIcon size="sm" active={activeTab === "chat"} />,
       label: dict.nav.chat,
       tip: "Generative UI Co-Pilot + Live Traces + Nemotron-3 Voice Diarization",
     },
     {
       id: "canvas",
-      icon: "⬡",
+      icon: <RuleHexGraphIcon size="sm" active={activeTab === "canvas"} />,
       label: dict.nav.canvas,
       tip: "Deterministic Rule Workflow DAG & OpenClaw Verifier Governance",
     },
@@ -95,7 +104,7 @@ export function CapsuleDock({ activeTab, onSelectTab }: CapsuleDockProps) {
             className={styles.centerOrb}
             aria-label="Activate Tess AI Orb"
           >
-            ✦
+            <OrbSparklesIcon size="md" active={activeTab === "chat"} />
           </button>
         </Tooltip>
 

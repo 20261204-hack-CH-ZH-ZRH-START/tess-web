@@ -6,6 +6,12 @@ import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { RadialGauge } from "@/components/ui/data-display/RadialGauge";
 import { SplineChart } from "@/components/ui/data-display/SplineChart";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  CheckVerifiedIcon,
+  OrbSparklesIcon,
+  RuleHexGraphIcon,
+  ShieldGuardIcon,
+} from "@/components/ui/icons";
 import { getCantonalConflictRules } from "@/domain/t01Repository";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./RuleCanvasStyles.module.css";
@@ -115,7 +121,7 @@ export function RuleCanvasGovernanceView() {
       <GlassCard
         title={dict.canvas.title}
         subtitle={dict.canvas.subtitle}
-        medallion="⬡"
+        medallion={<RuleHexGraphIcon size="md" />}
         highlight
         headerAction={
           <GlassButton
@@ -124,7 +130,8 @@ export function RuleCanvasGovernanceView() {
             onClick={() => void runLiveAudit()}
             tooltip="Trigger live OpenClaw / VerifierAI deterministic audit"
           >
-            ✓ {dict.canvas.runVerifierAudit}
+            <CheckVerifiedIcon size="sm" />
+            <span>{dict.canvas.runVerifierAudit}</span>
           </GlassButton>
         }
       >
@@ -206,11 +213,13 @@ export function RuleCanvasGovernanceView() {
         <GlassCard
           title={dict.canvas.companionTitle}
           subtitle="Bioluminescent Zeno-Tess Co-Pilot Core & Step Latency (ms)"
-          medallion="✦"
+          medallion={<OrbSparklesIcon size="md" />}
         >
           <div className={styles.companionRow}>
             <div className={styles.orbCore} aria-hidden="true">
-              <span className={styles.orbGlyph}>✦</span>
+              <span className={styles.orbGlyph}>
+                <OrbSparklesIcon size="lg" active />
+              </span>
             </div>
             <RadialGauge
               valuePercent={100}
@@ -227,7 +236,7 @@ export function RuleCanvasGovernanceView() {
         <GlassCard
           title={dict.canvas.governanceTitle}
           subtitle="Zero-Trust Sandboxing, Non-Diagnostic Boundary & FADP Compliance"
-          medallion="🛡"
+          medallion={<ShieldGuardIcon size="md" />}
         >
           <div className={styles.govGrid}>
             <div className={styles.govItem}>

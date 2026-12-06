@@ -7,6 +7,12 @@ import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { RadialGauge } from "@/components/ui/data-display/RadialGauge";
 import { SplineChart } from "@/components/ui/data-display/SplineChart";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowRightIcon,
+  BookletScanIcon,
+  DeckSlidesIcon,
+  OrbSparklesIcon,
+} from "@/components/ui/icons";
 import { TopUtilityBar } from "@/components/ui/navigation/TopUtilityBar";
 import { ALL_BOOKLET_PRESETS, type BookletId } from "@/domain/bookletPresets";
 import { useTessSession } from "@/hooks/useTessSession";
@@ -66,18 +72,21 @@ export function LandingHeroView() {
                 onClick={() => handleInstantDemo()}
                 tooltip={dict.demoPharmacistBadge}
               >
-                ✦ {dict.oneClickDemoLogin}
+                <OrbSparklesIcon size="sm" />
+                <span>{dict.oneClickDemoLogin}</span>
               </GlassButton>
 
               <Link href="/login" className={styles.secondaryLinkBtn}>
-                {dict.openWorkspaceCta} →
+                <span>{dict.openWorkspaceCta}</span>
+                <ArrowRightIcon size="sm" />
               </Link>
 
               <Link
                 href="/deck/202612060700"
                 className={styles.secondaryLinkBtn}
               >
-                ▣ {dict.openPitchDeckCta}
+                <DeckSlidesIcon size="sm" />
+                <span>{dict.openPitchDeckCta}</span>
               </Link>
             </div>
 
@@ -107,7 +116,7 @@ export function LandingHeroView() {
             <GlassCard
               title="Swiss Counter Readiness Telemetry"
               subtitle="Pack 02.12.2026 · Eval 05.12.2026 · KLV 01.01.2027"
-              medallion="✦"
+              medallion={<OrbSparklesIcon size="md" />}
               highlight
             >
               <div className={styles.gaugeRow}>
@@ -149,7 +158,7 @@ export function LandingHeroView() {
             <GlassCard
               title="1-Click Fictional Booklet Sandbox (B1–B5)"
               subtitle="Launch straight into the workspace with a verified scan"
-              medallion="⊞"
+              medallion={<BookletScanIcon size="md" />}
             >
               <div className={styles.bookletGrid}>
                 {ALL_BOOKLET_PRESETS.map((preset) => (

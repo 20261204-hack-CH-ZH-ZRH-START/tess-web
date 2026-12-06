@@ -4,6 +4,12 @@ import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { QrCodeSvg } from "@/components/ui/data-display/QrCodeSvg";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowUpRightIcon,
+  CheckVerifiedIcon,
+  PatientHandoutIcon,
+  PrinterSheetIcon,
+} from "@/components/ui/icons";
 import { getApprovedExternalLinks } from "@/domain/t01Repository";
 import { useTessSession } from "@/hooks/useTessSession";
 import { getPatientVaccineCopy } from "@/i18n/patientHandoutCopy";
@@ -38,7 +44,7 @@ export function PatientExplainerView() {
       <GlassCard
         title={dict.patient.title}
         subtitle={`${dict.patient.subtitle} · ${intake.patientLabel} (${evaluation.patientAgeYears}y · ${intake.canton})`}
-        medallion="◈"
+        medallion={<PatientHandoutIcon size="md" />}
         highlight
         headerAction={
           <GlassButton
@@ -48,7 +54,8 @@ export function PatientExplainerView() {
             data-no-print="true"
             tooltip="Print or save brand-neutral Part A patient handout as PDF"
           >
-            🖨 {dict.patient.printButton}
+            <PrinterSheetIcon size="sm" />
+            <span>{dict.patient.printButton}</span>
           </GlassButton>
         }
       >
@@ -102,7 +109,10 @@ export function PatientExplainerView() {
                   tone="success"
                   tooltip={ev.proof.intervalLabel}
                 >
-                  ✓ {dict.vaccines[ev.vaccineId]} ({ev.proof.intervalLabel})
+                  <CheckVerifiedIcon size="xs" />{" "}
+                  <span>
+                    {dict.vaccines[ev.vaccineId]} ({ev.proof.intervalLabel})
+                  </span>
                 </StatusBadge>
               ))}
             </div>
@@ -127,7 +137,10 @@ export function PatientExplainerView() {
                 rel="noopener noreferrer"
                 className={styles.sourceChip}
               >
-                [{lnk.id}] {lnk.title} ↗
+                <span>
+                  [{lnk.id}] {lnk.title}
+                </span>{" "}
+                <ArrowUpRightIcon size="xs" />
               </a>
             ))}
           </div>

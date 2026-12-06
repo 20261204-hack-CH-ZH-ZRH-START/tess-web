@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import type { ChatTurnMessage } from "@/application/chatTypes";
+import type { matchActiveTrigger } from "@/application/triggerCatalog";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  BoltSteerIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+} from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/overlays/Tooltip";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./GenUiChatStyles.module.css";
 import { GenUiWidgetRenderer } from "./GenUiWidgetRenderer";
@@ -35,7 +42,8 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
                 tone="warning"
                 tooltip={`Steered live mid-stream from: ${msg.steeredFromPrompt}`}
               >
-                ⚡ {dict.chat.steeredBadge}
+                <BoltSteerIcon size="xs" active />{" "}
+                <span>{dict.chat.steeredBadge}</span>
               </StatusBadge>
             )}
           </div>
@@ -95,8 +103,12 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
                       className={styles.traceSummaryBtn}
                     >
                       <span>
-                        {open ? "▾" : "▸"} <code>{tr.toolName}</code> —{" "}
-                        {tr.summary}
+                        {open ? (
+                          <ChevronDownIcon size="xs" />
+                        ) : (
+                          <ChevronRightIcon size="xs" />
+                        )}{" "}
+                        <code>{tr.toolName}</code> — {tr.summary}
                       </span>
                       <span className={styles.traceMs}>{tr.latencyMs}ms</span>
                     </button>
@@ -114,6 +126,41 @@ export function ChatMessageFeed({ messages }: ChatMessageFeedProps) {
 
           {msg.widgets && <GenUiWidgetRenderer widgets={msg.widgets} />}
         </article>
+      ))}
+    </div>
+  );
+}
+
+export function TriggerListboxPopover({
+  triggerMatch,
+  triggerIndex,
+  onSelectToken,
+}: {
+  readonly triggerMatch: NonNullable<ReturnType<typeof matchActiveTrigger>>;
+  readonly triggerIndex: number;
+  readonly onSelectToken: (token: string) => void;
+}) {
+  return (
+    <div
+      className={styles.popover}
+      role="listbox"
+      aria-label="Command Triggers"
+    >
+      {triggerMatch.items.map((item, idx) => (
+        <button
+          key={item.token}
+          type="button"
+          role="option"
+          aria-selected={idx === triggerIndex}
+          onClick={() => onSelectToken(item.token)}
+          className={`${styles.popoverItem} ${idx === triggerIndex ? styles.popoverActive : ""}`}
+        >
+          <Tooltip content={`Trigger symbol ${item.sigil}`}>
+            <code className={styles.popoverToken}>{item.token}</code>
+          </Tooltip>
+          <span className={styles.popoverTitle}>{item.title}</span>
+          <span className={styles.popoverDetail}>{item.detail}</span>
+        </button>
       ))}
     </div>
   );

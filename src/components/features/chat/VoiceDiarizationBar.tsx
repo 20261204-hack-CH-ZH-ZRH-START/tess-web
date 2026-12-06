@@ -5,6 +5,12 @@ import type { DiarizedSegment } from "@/application/chatTypes";
 import { getSimulatedVoiceEncounter } from "@/application/voiceSimulation";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  SpeakerWaveIcon,
+  StopSessionIcon,
+  VoiceMicIcon,
+  VoiceMicOffIcon,
+} from "@/components/ui/icons";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./GenUiChatStyles.module.css";
 
@@ -208,7 +214,8 @@ export function VoiceDiarizationBar({
             onClick={startLiveCall}
             tooltip="Start live bidirectional WebRTC/WebSocket pharmacy voice co-pilot"
           >
-            🎙 {dict.chat.voiceStart}
+            <VoiceMicIcon size="sm" />
+            <span>{dict.chat.voiceStart}</span>
           </GlassButton>
         ) : (
           <>
@@ -219,9 +226,17 @@ export function VoiceDiarizationBar({
               aria-pressed={micMuted}
               tooltip={micMuted ? dict.chat.micUnmute : dict.chat.micMute}
             >
-              {micMuted
-                ? `🔇 ${dict.chat.micUnmute}`
-                : `🎙 ${dict.chat.micMute}`}
+              {micMuted ? (
+                <>
+                  <VoiceMicOffIcon size="sm" active />
+                  <span>{dict.chat.micUnmute}</span>
+                </>
+              ) : (
+                <>
+                  <VoiceMicIcon size="sm" active />
+                  <span>{dict.chat.micMute}</span>
+                </>
+              )}
             </GlassButton>
             <GlassButton
               size="sm"
@@ -229,7 +244,8 @@ export function VoiceDiarizationBar({
               onClick={stopLiveCall}
               tooltip="End live voice session"
             >
-              ⏹ {dict.chat.voiceStop}
+              <StopSessionIcon size="sm" />
+              <span>{dict.chat.voiceStop}</span>
             </GlassButton>
           </>
         )}
@@ -240,7 +256,8 @@ export function VoiceDiarizationBar({
           onClick={handleSimulateNoisyCounter}
           tooltip="Test multi-speaker diarization (S0 Pharmacist + S1 Patient + S2 Background Noise Suppressed)"
         >
-          🔊 {dict.chat.simulateNoisyTurn}
+          <SpeakerWaveIcon size="sm" />
+          <span>{dict.chat.simulateNoisyTurn}</span>
         </GlassButton>
       </div>
     </div>

@@ -19,7 +19,11 @@ import { matchActiveTrigger } from "@/application/triggerCatalog";
 import { GlassButton } from "@/components/ui/buttons/GlassButton";
 import { GlassCard } from "@/components/ui/cards/GlassCard";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
-import { Tooltip } from "@/components/ui/overlays/Tooltip";
+import {
+  ArrowRightIcon,
+  BoltSteerIcon,
+  CoPilotChatIcon,
+} from "@/components/ui/icons";
 import type { PatientIntake } from "@/domain/types";
 import { useTessSession } from "@/hooks/useTessSession";
 import {
@@ -27,7 +31,7 @@ import {
   type RealtimeWsHandle,
   type WsConnectionState,
 } from "@/infrastructure/realtimeWsClient";
-import { ChatMessageFeed } from "./ChatMessageFeed";
+import { ChatMessageFeed, TriggerListboxPopover } from "./ChatMessageFeed";
 import styles from "./GenUiChatStyles.module.css";
 import { VoiceDiarizationBar } from "./VoiceDiarizationBar";
 
@@ -210,7 +214,7 @@ export function GenUiVoiceChatView() {
       <GlassCard
         title={dict.chat.title}
         subtitle={dict.chat.subtitle}
-        medallion="◉"
+        medallion={<CoPilotChatIcon size="md" />}
         highlight
         headerAction={
           <StatusBadge
@@ -240,28 +244,11 @@ export function GenUiVoiceChatView() {
 
         <form onSubmit={handleSubmit} className={styles.composerWrap}>
           {triggerMatch && (
-            <div
-              className={styles.popover}
-              role="listbox"
-              aria-label="Command Triggers"
-            >
-              {triggerMatch.items.map((item, idx) => (
-                <button
-                  key={item.token}
-                  type="button"
-                  role="option"
-                  aria-selected={idx === triggerIndex}
-                  onClick={() => applyTriggerToken(item.token)}
-                  className={`${styles.popoverItem} ${idx === triggerIndex ? styles.popoverActive : ""}`}
-                >
-                  <Tooltip content={`Trigger symbol ${item.sigil}`}>
-                    <code className={styles.popoverToken}>{item.token}</code>
-                  </Tooltip>
-                  <span className={styles.popoverTitle}>{item.title}</span>
-                  <span className={styles.popoverDetail}>{item.detail}</span>
-                </button>
-              ))}
-            </div>
+            <TriggerListboxPopover
+              triggerMatch={triggerMatch}
+              triggerIndex={triggerIndex}
+              onSelectToken={applyTriggerToken}
+            />
           )}
 
           <div className={styles.inputBar}>
@@ -286,9 +273,17 @@ export function GenUiVoiceChatView() {
                   : "Execute deterministic tools + GenUI response"
               }
             >
-              {streamingPrompt
-                ? `⚡ ${dict.chat.steerButton}`
-                : `${dict.chat.sendButton} →`}
+              {streamingPrompt ? (
+                <>
+                  <BoltSteerIcon size="sm" active />
+                  <span>{dict.chat.steerButton}</span>
+                </>
+              ) : (
+                <>
+                  <span>{dict.chat.sendButton}</span>
+                  <ArrowRightIcon size="sm" />
+                </>
+              )}
             </GlassButton>
           </div>
         </form>

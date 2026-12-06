@@ -8,6 +8,13 @@ import {
   type BadgeTone,
   StatusBadge,
 } from "@/components/ui/feedback/StatusBadge";
+import {
+  AlertTriangleIcon,
+  CheckVerifiedIcon,
+  InfoCircleIcon,
+  SigmaCalcIcon,
+  SyringeVaccineIcon,
+} from "@/components/ui/icons";
 import { ALL_BOOKLET_PRESETS } from "@/domain/bookletPresets";
 import type {
   ActionVerdict,
@@ -118,21 +125,23 @@ export function CounterAssistantView() {
 
         {rule?.hasPharmaSuisseConflict && (
           <div className={styles.conflictAlert}>
-            ⚠ <strong>{dict.counter.cantonalOverrideAlert}:</strong>{" "}
-            {rule.source} ({rule.sourceDate}) = <em>{rule.permission}</em> vs.{" "}
-            pharmaSuisse (D04, 11.11.2026) = <em>{rule.pharmaSuisse}</em>.
+            <AlertTriangleIcon size="sm" />{" "}
+            <strong>{dict.counter.cantonalOverrideAlert}:</strong> {rule.source}{" "}
+            ({rule.sourceDate}) = <em>{rule.permission}</em> vs. pharmaSuisse
+            (D04, 11.11.2026) = <em>{rule.pharmaSuisse}</em>.
           </div>
         )}
 
         {rule?.noIpvPolioCombo && (
           <div className={styles.conflictAlert}>
-            ⚠ {dict.counter.noIpvAlert} ({rule.source})
+            <AlertTriangleIcon size="sm" /> {dict.counter.noIpvAlert} (
+            {rule.source})
           </div>
         )}
 
         {ev.cantonalPermission === "Follow-up doses only" && (
           <div className={styles.subtleNotice}>
-            ℹ {dict.counter.followUpDosesOnlyAlert}
+            <InfoCircleIcon size="sm" /> {dict.counter.followUpDosesOnlyAlert}
           </div>
         )}
 
@@ -144,7 +153,8 @@ export function CounterAssistantView() {
             onClick={() => setSelectedProofId(ev.vaccineId)}
             tooltip="Open step-by-step calendar calculation & verbatim BAG/T01 citation"
           >
-            ∑ {dict.counter.showCalculation}
+            <SigmaCalcIcon size="sm" />
+            <span>{dict.counter.showCalculation}</span>
           </GlassButton>
         </div>
       </article>
@@ -175,7 +185,7 @@ export function CounterAssistantView() {
           <GlassCard
             title={dict.counter.coreMatrixTitle}
             subtitle={`Eval ${evaluation.evaluationDate} · Pack ${evaluation.packFreezeDate} · KLV ${evaluation.klvEffectiveDate}`}
-            medallion="✓"
+            medallion={<CheckVerifiedIcon size="md" />}
             highlight
             headerAction={
               <RadialGauge
@@ -195,7 +205,7 @@ export function CounterAssistantView() {
           <GlassCard
             title={dict.counter.bonusMatrixTitle}
             subtitle="Catch-up & risk-group vaccines (MMR, HBV, HAV, HPV, Varicella, Mpox)"
-            medallion="+"
+            medallion={<SyringeVaccineIcon size="md" />}
             headerAction={
               <GlassButton
                 size="sm"

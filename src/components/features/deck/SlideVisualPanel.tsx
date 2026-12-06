@@ -7,6 +7,11 @@ import { QrCodeSvg } from "@/components/ui/data-display/QrCodeSvg";
 import { RadialGauge } from "@/components/ui/data-display/RadialGauge";
 import { SplineChart } from "@/components/ui/data-display/SplineChart";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import {
+  ArrowUpRightIcon,
+  OrbSparklesIcon,
+  PlayReelIcon,
+} from "@/components/ui/icons";
 import { getPublicEnv } from "@/config/env";
 import type { PitchSlideSpec } from "@/i18n/deckSlides";
 import styles from "./SlideVisualStyles.module.css";
@@ -49,14 +54,16 @@ export function SlideVisualPanel({
               variant={reelMode === "vimeo" ? "primary" : "secondary"}
               onClick={() => setReelMode("vimeo")}
             >
-              ▶ Vimeo Embed
+              <PlayReelIcon size="sm" />
+              <span>Vimeo Embed</span>
             </GlassButton>
             <GlassButton
               size="sm"
               variant={reelMode === "reel" ? "primary" : "secondary"}
               onClick={() => setReelMode("reel")}
             >
-              ✦ Interactive Demo Reel
+              <OrbSparklesIcon size="sm" />
+              <span>Interactive Demo Reel</span>
             </GlassButton>
           </div>
           <a
@@ -65,7 +72,7 @@ export function SlideVisualPanel({
             rel="noopener noreferrer"
             className={styles.vimeoExtLink}
           >
-            {openExternalLabel} ↗
+            <span>{openExternalLabel}</span> <ArrowUpRightIcon size="xs" />
           </a>
         </div>
 

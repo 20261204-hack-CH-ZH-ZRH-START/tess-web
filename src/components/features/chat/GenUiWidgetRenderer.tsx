@@ -3,6 +3,7 @@
 import type { GenUiWidget } from "@/application/chatTypes";
 import { QrCodeSvg } from "@/components/ui/data-display/QrCodeSvg";
 import { StatusBadge } from "@/components/ui/feedback/StatusBadge";
+import { SigmaCalcIcon } from "@/components/ui/icons";
 import { useTessSession } from "@/hooks/useTessSession";
 import styles from "./GenUiWidgetsStyles.module.css";
 
@@ -76,7 +77,7 @@ export function GenUiWidgetRenderer({ widgets }: GenUiWidgetRendererProps) {
             <div key={key} className={styles.genCard}>
               <div className={styles.genCardHeader}>
                 <strong>
-                  ∑ {dict.counter.showCalculation} ·{" "}
+                  <SigmaCalcIcon size="sm" /> {dict.counter.showCalculation} ·{" "}
                   {dict.vaccines[evaluation.vaccineId]} ({canton})
                 </strong>
                 <StatusBadge tone="info" mono>
