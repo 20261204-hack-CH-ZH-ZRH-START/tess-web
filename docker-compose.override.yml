@@ -1,0 +1,6 @@
+# Opt-in local development overrides (source mounts and hot reload)
+services:
+  tess-web:
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
