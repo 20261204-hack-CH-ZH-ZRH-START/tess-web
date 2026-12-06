@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Tess Maskable Icon">
+  <defs>
+    <radialGradient id="tessGlow512" cx="70%" cy="24%" r="72%">
+      <stop offset="0%" stop-color="#5CE5C5" stop-opacity="0.48" />
+      <stop offset="65%" stop-color="#0A1010" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#050808" stop-opacity="1" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#050808" />
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="url(#tessGlow512)" stroke="#5CE5C5" stroke-opacity="0.42" stroke-width="4" />
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#5CE5C5" stroke-opacity="0.26" stroke-width="6" />
+  <path d="M224 152h64v72h72v64h-72v72h-64v-72h-72v-64h72v-72z" fill="#5CE5C5" />
+  <circle cx="364" cy="148" r="22" fill="#79F181" />
+</svg>
